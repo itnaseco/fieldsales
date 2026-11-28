@@ -2,6 +2,7 @@ import frappe
 from frappe import _
 
 from fieldsales.field_sales.access import require_officer
+from fieldsales.field_sales.mobile_detail import RecordDetails
 from fieldsales.field_sales.mobile_fields import describe_form, lookup
 from fieldsales.field_sales.mobile_records import create_record as save_record
 from fieldsales.field_sales.mobile_records import list_records as get_records
@@ -12,6 +13,13 @@ from fieldsales.field_sales.mobile_scope import can_create, record_type
 def list_records(kind: str, start: int = 0):
 	scope, policy = require_officer()
 	return get_records(kind, record_type(kind), scope, policy, start)
+
+
+@frappe.whitelist(methods=["GET"])
+def record_detail(kind: str, name: str, customer: str | None = None):
+	scope, policy = require_officer()
+	record_type(kind)
+	return RecordDetails(scope, policy).open(kind, name, customer)
 
 
 @frappe.whitelist(methods=["GET"])

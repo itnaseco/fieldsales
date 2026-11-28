@@ -27,17 +27,8 @@ def list_records(kind, record, scope, policy, start):
 	filters, notice = read_scope(record, scope, policy)
 	if notice:
 		return {"rows": [], "can_create": creatable, "notice": notice}
-	fields = ["name", "modified", record.title]
-	if record.status:
-		fields.append(record.status)
-	if frappe.get_meta(doctype).is_submittable:
-		fields.append("docstatus")
-	extras = {
-		"stock": ["warehouse", "actual_qty", "stock_uom"],
-		"commissions": ["incentive_amount", "currency", "salary_component"],
-	}.get(kind, [])
-	fields = list(dict.fromkeys(fields + extras))
-	query = {"fields": fields, "order_by": "modified desc, name desc", "limit": PAGE + 1, "start": start}
+	query = {"fields": summary_fields(kind, record), "order_by": "modified desc, name desc",
+		"limit": PAGE + 1, "start": start}
 	if doctype in ("Address", "Contact"):
 		names = frappe.get_all(
 			capture.RECEIPT, filters=dict(scope, actor=frappe.session.user, target_type=doctype),
@@ -47,23 +38,42 @@ def list_records(kind, record, scope, policy, start):
 		rows = frappe.get_list(doctype, filters={"name": ["in", names[:PAGE]]}, **query) if names else []
 		has_next = len(names) > PAGE
 	else:
-		if kind == "followups":
-			filters["next_action"] = ["is", "set"]
-			filters["review_status"] = ["!=", "Rejected"]
-		elif kind == "daily_close":
-			filters["activity_date"] = nowdate()
-			filters["review_status"] = ["in", ["Pending Review", "In Review"]]
-			filters["report_type"] = ["in", [
-				"Bank Payment Evidence", "Collection", "Delivery Proof",
-				"Return or Discrepancy", "Stock Handover", "Stock Count",
-			]]
+		filters = section_filters(kind, filters)
 		read = frappe.get_all if doctype in CAPTURES else frappe.get_list
 		rows = read(doctype, filters=filters, **query)
 		has_next = len(rows) > PAGE
 	return {
-		"rows": [_row(record, row) for row in rows[:PAGE]], "can_create": creatable,
+		"rows": [record_summary(record, row) for row in rows[:PAGE]], "can_create": creatable,
 		"next_start": start + PAGE if has_next else None,
 	}
+
+
+def section_filters(kind, filters):
+	filters = dict(filters)
+	if kind == "followups":
+		filters["next_action"] = ["is", "set"]
+		filters["review_status"] = ["!=", "Rejected"]
+	elif kind == "daily_close":
+		filters["activity_date"] = nowdate()
+		filters["review_status"] = ["in", ["Pending Review", "In Review"]]
+		filters["report_type"] = ["in", [
+			"Bank Payment Evidence", "Collection", "Delivery Proof",
+			"Return or Discrepancy", "Stock Handover", "Stock Count",
+		]]
+	return filters
+
+
+def summary_fields(kind, record):
+	fields = ["name", "modified", record.title]
+	if record.status:
+		fields.append(record.status)
+	if frappe.get_meta(record.doctype).is_submittable:
+		fields.append("docstatus")
+	extras = {
+		"stock": ["warehouse", "actual_qty", "stock_uom"],
+		"commissions": ["incentive_amount", "currency", "salary_component"],
+	}.get(kind, [])
+	return list(dict.fromkeys(fields + extras))
 
 
 def create_record(kind, record, scope, policy, mutation_id, payload):
@@ -114,7 +124,7 @@ def create_record(kind, record, scope, policy, mutation_id, payload):
 		}).insert(ignore_permissions=True)
 		doc.db_set(ATTACHMENT, file.file_url, update_modified=False)
 	frappe.db.set_value(capture.RECEIPT, mutation_id, "target_name", doc.name, update_modified=False)
-	return _row(record, doc)
+	return record_summary(record, doc)
 
 
 def _validate_report(kind, values):
@@ -147,10 +157,10 @@ def _replay(receipt, record, scope, actor, fingerprint):
 		frappe.throw(_("This submission already exists. Reopen the list to confirm the result."))
 	doc = frappe.get_doc(record.doctype, receipt.target_name)
 	doc.check_permission("read")
-	return _row(record, doc)
+	return record_summary(record, doc)
 
 
-def _row(record, doc):
+def record_summary(record, doc):
 	title = doc.get(record.title) or doc.name
 	if record.doctype == "Bin":
 		status = f"{doc.actual_qty:g} {doc.stock_uom or ''} · {doc.warehouse}"
