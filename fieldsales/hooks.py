@@ -280,6 +280,7 @@ add_to_apps_screen = [
 
 
 fixtures = [
+	{"dt": "Custom Field", "filters": [["name", "=", "Address-custom_fieldsales_outlet_location"]]},
 	{"dt": "Role", "filters": [["name", "in", [
 		"Field Sales Officer", "Field Sales Reviewer", "Field Sales Quality Reviewer",
 	]]]},

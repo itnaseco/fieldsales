@@ -4,6 +4,7 @@ from frappe.contacts.doctype.address.address import update_preferred_address
 
 from fieldsales.field_sales.access import PILOT
 from fieldsales.field_sales.customers import check_customer, check_outlet
+from fieldsales.field_sales.mobile_location import ADDRESS_LOCATION, can_capture_outlet_gps, encode_outlet_gps
 
 
 def apply_first_outlet_default(doc, customer, address_type):
@@ -42,6 +43,29 @@ def set_preferred_outlet(customer, outlet, scope, policy):
 	for name in sorted(current - {outlet}):
 		update_preferred_address(name, "is_shipping_address")
 	doc.db_set("is_shipping_address", 1)
+
+
+def can_update_outlet_gps(doc, customer):
+	return (
+		not doc.disabled
+		and _linked_only_to(doc, customer)
+		and doc.has_permission("write")
+		and can_capture_outlet_gps(doc)
+	)
+
+
+def update_outlet_gps(customer, outlet, expected_modified, coordinates, scope, policy):
+	check_customer(None if policy == PILOT else scope.territory, customer)
+	check_outlet(customer, outlet)
+	doc = frappe.get_doc("Address", outlet, for_update=True)
+	if not can_update_outlet_gps(doc, customer):
+		frappe.throw(_("Your account cannot change GPS on this outlet."), frappe.PermissionError)
+	location = encode_outlet_gps(doc, coordinates)
+	if doc.get(ADDRESS_LOCATION) == location:
+		return
+	if str(doc.modified) != expected_modified:
+		frappe.throw(_("This outlet has changed. Reopen its details before saving the location."))
+	doc.db_set(ADDRESS_LOCATION, location)
 
 
 def _can_write_preference(doc):

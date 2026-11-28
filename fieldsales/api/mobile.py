@@ -4,7 +4,7 @@ from frappe import _
 from fieldsales.field_sales.access import require_officer
 from fieldsales.field_sales.mobile_detail import RecordDetails
 from fieldsales.field_sales.mobile_fields import describe_form, lookup
-from fieldsales.field_sales.mobile_outlets import set_preferred_outlet
+from fieldsales.field_sales.mobile_outlets import set_preferred_outlet, update_outlet_gps
 from fieldsales.field_sales.mobile_records import create_record as save_record
 from fieldsales.field_sales.mobile_records import list_records as get_records
 from fieldsales.field_sales.mobile_scope import can_create, record_type
@@ -51,6 +51,16 @@ def create_record(
 def set_default_outlet(customer: str, outlet: str, company: str, territory: str, access_policy: str):
 	scope, policy = _current_scope(company, territory, access_policy)
 	set_preferred_outlet(customer, outlet, scope, policy)
+	return {"name": outlet}
+
+
+@frappe.whitelist(methods=["POST"])
+def set_outlet_gps(
+	customer: str, outlet: str, company: str, territory: str, access_policy: str,
+	expected_modified: str, coordinates: dict,
+):
+	scope, policy = _current_scope(company, territory, access_policy)
+	update_outlet_gps(customer, outlet, expected_modified, coordinates, scope, policy)
 	return {"name": outlet}
 
 

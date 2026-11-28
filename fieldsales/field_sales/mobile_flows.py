@@ -1,4 +1,4 @@
-from fieldsales.field_sales.mobile_outlets import can_set_preferred_outlet
+from fieldsales.field_sales.mobile_outlets import can_set_preferred_outlet, can_update_outlet_gps
 from fieldsales.field_sales.mobile_schema import RECORDS
 from fieldsales.field_sales.mobile_scope import can_create
 
@@ -68,8 +68,11 @@ def record_flows(details, kind, doc, customer_context):
 		flows.link("outlets", outlet.name, customer.name)
 
 	result = {"actions": flows.actions, "related": list(flows.links.values())}
-	if kind == "outlets" and outlet and can_set_preferred_outlet(outlet, customer.name):
-		result["default_outlet_customer"] = customer.name
+	if kind == "outlets" and outlet:
+		if can_set_preferred_outlet(outlet, customer.name):
+			result["default_outlet_customer"] = customer.name
+		if can_update_outlet_gps(outlet, customer.name):
+			result["outlet_gps_customer"] = customer.name
 	return result
 
 

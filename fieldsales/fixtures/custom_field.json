@@ -1,0 +1,14 @@
+[
+ {
+  "doctype": "Custom Field",
+  "name": "Address-custom_fieldsales_outlet_location",
+  "dt": "Address",
+  "fieldname": "custom_fieldsales_outlet_location",
+  "label": "Outlet GPS",
+  "fieldtype": "Geolocation",
+  "insert_after": "links",
+  "depends_on": "eval:(doc.links || []).some(link => link.link_doctype === 'Customer')",
+  "module": "Field Sales",
+  "reqd": 0
+ }
+]

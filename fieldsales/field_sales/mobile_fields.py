@@ -5,6 +5,7 @@ from frappe import _
 from frappe.utils import getdate, nowdate
 
 from fieldsales.field_sales.access import PILOT
+from fieldsales.field_sales.mobile_location import ADDRESS_LOCATION, OUTLET_GPS, can_capture_outlet_gps, encode_outlet_gps
 from fieldsales.field_sales.mobile_schema import ATTACHMENT, REPORT
 from fieldsales.field_sales.mobile_scope import link_filters
 
@@ -15,6 +16,8 @@ def describe_form(record, scope, policy):
 		"fields": [describe_field(record.doctype, field, scope, policy) for field in record.fields
 			if field.key != "territory" or policy == PILOT],
 		"line_table": record.line_table,
+		**({"capture_outlet_gps": can_capture_outlet_gps(frappe.new_doc("Address"))}
+			if record.doctype == "Address" else {}),
 		"lines": [describe_field(line_doctype, field, scope, policy) for field in record.lines],
 	}
 
@@ -110,9 +113,13 @@ def prepare_values(record, payload, scope, policy):
 		payload = _normalize_shipping_outlet(payload)
 	fields = {field.key: field for field in record.fields}
 	allowed = set(fields) | ({record.line_table} if record.line_table else set())
+	if record.doctype == "Address":
+		allowed.add(OUTLET_GPS)
 	if set(payload) - allowed:
 		frappe.throw(_("The form contains an unsupported field."))
 	values = _clean(record.doctype, fields, payload, scope, policy)
+	if OUTLET_GPS in payload:
+		values[ADDRESS_LOCATION] = encode_outlet_gps(frappe.new_doc("Address"), payload[OUTLET_GPS])
 	if record.line_table:
 		raw_lines = payload.get(record.line_table)
 		if not isinstance(raw_lines, list) or not 1 <= len(raw_lines) <= 50:

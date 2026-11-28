@@ -5,6 +5,7 @@ from frappe import _
 from frappe.utils import strip_html
 
 from fieldsales.field_sales.capture import RECEIPT
+from fieldsales.field_sales.mobile_location import outlet_gps_fields
 from fieldsales.field_sales.mobile_records import record_summary, section_filters, summary_fields
 from fieldsales.field_sales.mobile_schema import ATTACHMENT, RECORDS, REPORT
 from fieldsales.field_sales.mobile_scope import CAPTURES, customer_filters, read_scope
@@ -183,6 +184,8 @@ def _fields(kind, record, doc):
 	if record.doctype == REPORT:
 		specs["report_type"] = None
 	fields = _values(doc, specs)
+	if kind == "outlets":
+		fields.extend(outlet_gps_fields(doc))
 	if record.doctype == REPORT and doc.get(ATTACHMENT):
 		fields.append({"label": _("Evidence"), "value": _("Photo attached")})
 	return fields
