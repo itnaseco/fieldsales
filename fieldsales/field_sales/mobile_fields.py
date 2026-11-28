@@ -38,7 +38,7 @@ def describe_field(doctype, field, scope, policy):
 		"required": field.required, "options": choices(df) if kind == "select" else [],
 		"default": default,
 		"depends_on": {
-			"outlet": "customer", "customer_address": "customer",
+			"outlet": "customer", "shipping_address_name": "customer",
 			"sales_order": "customer", "delivery_note": "customer", "batch": "item",
 		}.get(field.key),
 	}
@@ -88,14 +88,26 @@ def lookup(record, field_key, is_line, scope, policy, context, term):
 	values = ["name"] if title_field == "name" else ["name", title_field]
 	term = term.strip()[:80]
 	search = {key: ["like", f"%{term}%"] for key in values} if term else None
+	shipping = field_key == "shipping_address_name"
+	if shipping:
+		values.append("is_shipping_address")
 	rows = frappe.get_list(
 		target, filters=filters, or_filters=search, fields=values,
-		order_by="name asc", limit=30,
+		order_by="is_shipping_address desc, name asc" if shipping else "name asc", limit=30,
 	)
-	return [{"value": row.name, "label": row.get(title_field) or row.name} for row in rows]
+	return [
+		{
+			"value": row.name,
+			"label": row.get(title_field) or row.name,
+			**({"preferred": bool(row.is_shipping_address)} if shipping else {}),
+		}
+		for row in rows
+	]
 
 
 def prepare_values(record, payload, scope, policy):
+	if record.doctype == "Sales Order":
+		payload = _normalize_shipping_outlet(payload)
 	fields = {field.key: field for field in record.fields}
 	allowed = set(fields) | ({record.line_table} if record.line_table else set())
 	if set(payload) - allowed:
@@ -112,6 +124,18 @@ def prepare_values(record, payload, scope, policy):
 				frappe.throw(_("An item line contains an unsupported field."))
 			lines.append(_clean(child_type(record), line_fields, row, scope, policy))
 		values[record.line_table] = lines
+	return values
+
+
+def _normalize_shipping_outlet(payload):
+	if "customer_address" not in payload:
+		return payload
+	# Older FieldSales clients used customer_address to submit their delivery outlet.
+	values = dict(payload)
+	legacy = values.pop("customer_address")
+	if values.get("shipping_address_name") and legacy and values["shipping_address_name"] != legacy:
+		frappe.throw(_("Choose one delivery outlet."))
+	values.setdefault("shipping_address_name", legacy)
 	return values
 
 

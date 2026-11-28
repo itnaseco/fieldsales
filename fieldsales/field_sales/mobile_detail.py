@@ -1,3 +1,5 @@
+import re
+
 import frappe
 from frappe import _
 from frappe.utils import strip_html
@@ -11,7 +13,7 @@ from fieldsales.field_sales.mobile_scope import CAPTURES, customer_filters, read
 FIELDS = {
 	"customers": ("customer_primary_contact",),
 	"outlets": ("email_id",),
-	"contacts": ("designation",),
+	"contacts": ("designation", "phone"),
 	"orders": ("customer", "transaction_date", "delivery_date", "customer_address", "po_no",
 		"currency", "total_qty", "net_total", "grand_total", "delivery_status", "billing_status"),
 	"customer_intakes": ("customer_name", "channel", "outlet_name", "contact_name", "phone", "landmark",
@@ -57,6 +59,7 @@ class RecordDetails:
 			**record_summary(record, doc), "kind": actual_kind,
 			"fields": _fields(actual_kind, record, doc), "lines": _lines(actual_kind, record, doc),
 			**record_flows(self, actual_kind, doc, customer),
+			**({"contact_channels": _contact_channels(doc, self.scope.company)} if kind == "contacts" else {}),
 		}
 
 	def document(self, kind, name, customer=None):
@@ -115,7 +118,10 @@ class RecordDetails:
 				["Dynamic Link", "link_name", "=", customer],
 			])
 		fields = list(dict.fromkeys(["name", "modified", RECORDS[kind].title]))
-		return frappe.get_list(doctype, filters=filters, fields=fields, order_by="modified desc",
+		if doctype == "Address":
+			fields.append("is_shipping_address")
+		order = "is_shipping_address desc, modified desc" if doctype == "Address" else "modified desc"
+		return frappe.get_list(doctype, filters=filters, fields=fields, order_by=order,
 			limit=1 if name else RELATED_LIMIT)
 
 	def customers(self, doc, customer=None):
@@ -134,13 +140,41 @@ class RecordDetails:
 
 	def references(self, kind, rows, customer=None):
 		return [
-			{**record_summary(RECORDS[kind], row), "kind": kind, **({"customer": customer} if customer else {})}
+			{
+				**record_summary(RECORDS[kind], row), "kind": kind,
+				**({"customer": customer} if customer else {}),
+				**({"status": _("Default outlet")} if kind == "outlets" and row.get("is_shipping_address") else {}),
+			}
 			for row in rows
 		]
 
 
+def _contact_channels(doc, company):
+	mobile = _dial_number(doc.get("mobile_no"))
+	phone = mobile or _dial_number(doc.get("phone"))
+	international = mobile
+	if mobile and not mobile.startswith("+") and frappe.db.get_value("Company", company, "country") == "Uganda":
+		if re.fullmatch(r"07[0-9]{8}", mobile):
+			international = f"+256{mobile[1:]}"
+		elif re.fullmatch(r"2567[0-9]{8}", mobile):
+			international = f"+{mobile}"
+	whatsapp = international[1:] if international and re.fullmatch(r"\+[1-9][0-9]{7,14}", international) else None
+	return {"phone": phone, "whatsapp": whatsapp}
+
+
+def _dial_number(value):
+	number = re.sub(r"[() .-]", "", (value or "").strip())
+	if number.startswith("00"):
+		number = f"+{number[2:]}"
+	return number if re.fullmatch(r"\+?[0-9]{5,15}", number) else None
+
+
 def _fields(kind, record, doc):
 	specs = {spec.key: spec.label for spec in record.fields if spec.key != ATTACHMENT}
+	if kind == "outlets":
+		specs["is_shipping_address"] = "Default outlet"
+	if kind == "orders":
+		specs["customer_address"] = "Billing address"
 	for key in FIELDS.get(kind, ()):
 		specs.setdefault(key, None)
 	if record.doctype in CAPTURES and doc.get("location_status") != "GPS":

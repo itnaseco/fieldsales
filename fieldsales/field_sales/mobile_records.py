@@ -132,7 +132,7 @@ def _validate_report(kind, values):
 		order = values["sales_order"]
 		if not frappe.db.exists("Sales Order Item", {"parent": order, "item_code": values["item"]}):
 			frappe.throw(_("This item is not on the selected sales order."))
-		order_outlet = frappe.db.get_value("Sales Order", order, "customer_address")
+		order_outlet = frappe.db.get_value("Sales Order", order, "shipping_address_name")
 		if order_outlet and order_outlet != values["outlet"]:
 			frappe.throw(_("Choose the delivery outlet on the sales order."))
 		if values["quantity"] == 0 and not values.get("notes"):

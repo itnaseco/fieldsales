@@ -1,6 +1,7 @@
 import frappe
 from frappe import _
 
+from fieldsales.field_sales.mobile_outlets import apply_first_outlet_default
 from fieldsales.field_sales.mobile_scope import own_employee
 
 
@@ -10,11 +11,15 @@ def build_document(record, values, scope):
 	if doctype == "Customer":
 		_check_duplicate_customer(values)
 	elif doctype in ("Address", "Contact"):
-		doc.append("links", {"link_doctype": "Customer", "link_name": values.pop("customer")})
-		if doctype == "Contact":
+		customer = values.pop("customer")
+		doc.append("links", {"link_doctype": "Customer", "link_name": customer})
+		if doctype == "Address":
+			apply_first_outlet_default(doc, customer, values["address_type"])
+		else:
 			_set_contact_details(doc, values)
 	elif doctype == "Sales Order":
 		doc.company = scope.company
+		doc.territory = frappe.db.get_value("Customer", values["customer"], "territory")
 	elif record.employee:
 		_set_employee_defaults(doc, scope)
 	doc.update(values)

@@ -2,7 +2,7 @@ import frappe
 from frappe import _
 
 from fieldsales.field_sales.access import PILOT
-from fieldsales.field_sales.customers import check_customer, outlets
+from fieldsales.field_sales.customers import check_customer
 from fieldsales.field_sales.mobile_schema import RECORDS, REPORT
 
 
@@ -94,8 +94,12 @@ def link_filters(target, key, scope, policy, context):
 		if not context.get("customer"):
 			return {"name": ["in", []]}
 		territory = None if policy == PILOT else scope.territory
-		addresses = [row.name for row in outlets(territory, context["customer"])]
-		return {"name": ["in", addresses]}
+		check_customer(territory, context["customer"])
+		addresses = frappe.get_all("Dynamic Link", filters={
+			"parenttype": "Address", "parentfield": "links",
+			"link_doctype": "Customer", "link_name": context["customer"],
+		}, pluck="parent")
+		return {"name": ["in", addresses], "disabled": 0}
 	if target == "Territory":
 		return {"name": scope.territory} if policy != PILOT else {"is_group": 0}
 	if target in ("Sales Order", "Delivery Note"):

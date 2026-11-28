@@ -4,6 +4,7 @@ from frappe import _
 from fieldsales.field_sales.access import require_officer
 from fieldsales.field_sales.mobile_detail import RecordDetails
 from fieldsales.field_sales.mobile_fields import describe_form, lookup
+from fieldsales.field_sales.mobile_outlets import set_preferred_outlet
 from fieldsales.field_sales.mobile_records import create_record as save_record
 from fieldsales.field_sales.mobile_records import list_records as get_records
 from fieldsales.field_sales.mobile_scope import can_create, record_type
@@ -42,10 +43,22 @@ def link_options(kind: str, field: str, term: str = "", context: dict | None = N
 def create_record(
 	kind: str, company: str, territory: str, access_policy: str, mutation_id: str, payload: dict,
 ):
+	scope, policy = _current_scope(company, territory, access_policy)
+	return save_record(kind, record_type(kind), scope, policy, mutation_id, payload)
+
+
+@frappe.whitelist(methods=["POST"])
+def set_default_outlet(customer: str, outlet: str, company: str, territory: str, access_policy: str):
+	scope, policy = _current_scope(company, territory, access_policy)
+	set_preferred_outlet(customer, outlet, scope, policy)
+	return {"name": outlet}
+
+
+def _current_scope(company, territory, access_policy):
 	scope, policy = require_officer()
 	if (company, territory, access_policy) != (scope.company, scope.territory, policy):
 		frappe.throw(_("Your Field Sales access changed. Reopen this form and try again."), frappe.PermissionError)
-	return save_record(kind, record_type(kind), scope, policy, mutation_id, payload)
+	return scope, policy
 
 
 def _require_create(record, scope):

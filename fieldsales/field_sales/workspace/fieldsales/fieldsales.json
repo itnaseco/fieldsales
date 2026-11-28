@@ -24,8 +24,8 @@
  ],
  "shortcuts": [
   {
-   "label": "Customer Intake",
-   "link_to": "Field Sales Customer Intake",
+   "label": "Customers",
+   "link_to": "Customer",
    "type": "DocType",
    "doc_view": "List"
   },
@@ -42,5 +42,5 @@
    "doc_view": "List"
   }
  ],
- "content": "[{\"id\":\"fieldsales-1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customer Intake\",\"col\":4}},{\"id\":\"fieldsales-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Visits\",\"col\":4}},{\"id\":\"fieldsales-3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Complaints\",\"col\":4}}]"
+ "content": "[{\"id\":\"fieldsales-1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customers\",\"col\":4}},{\"id\":\"fieldsales-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Visits\",\"col\":4}},{\"id\":\"fieldsales-3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Complaints\",\"col\":4}}]"
 }

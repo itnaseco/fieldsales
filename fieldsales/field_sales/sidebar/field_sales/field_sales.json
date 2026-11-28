@@ -35,7 +35,7 @@
   },
   {
    "type": "Link",
-   "label": "Customer Intake",
+   "label": "Legacy customer intake",
    "link_type": "DocType",
    "link_to": "Field Sales Customer Intake",
    "icon": "list",

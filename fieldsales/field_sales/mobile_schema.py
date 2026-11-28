@@ -59,7 +59,7 @@ RECORDS = {
 		F("email_id", label="Email"), F("mobile_no", label="Mobile number"),
 	)),
 	"orders": Record("Sales Order", "customer_name", (
-		CUSTOMER, F("customer_address", True, "Delivery outlet"),
+		CUSTOMER, F("shipping_address_name", True, "Delivery outlet"),
 		F("delivery_date", True, "Requested delivery date"), F("po_no", label="Customer order reference"),
 	), "status", "items", (
 		F("item_code", True), F("qty", True), F("uom"),

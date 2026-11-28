@@ -1,3 +1,4 @@
+from fieldsales.field_sales.mobile_outlets import can_set_preferred_outlet
 from fieldsales.field_sales.mobile_schema import RECORDS
 from fieldsales.field_sales.mobile_scope import can_create
 
@@ -16,12 +17,12 @@ def record_flows(details, kind, doc, customer_context):
 		outlet.get("address_title") if outlet else None,
 	) if part)
 
-	if kind in ("customers", "outlets", "contacts") and customer:
+	if kind in ("customers", "outlets") and customer:
 		flows.customer_actions(kind, customer, outlet, source_label)
 	if kind == "customers":
 		flows.customer_records(doc.name)
 	elif kind == "outlets" and outlet:
-		flows.related("orders", {"customer": customer.name, "customer_address": outlet.name})
+		flows.related("orders", {"customer": customer.name, "shipping_address_name": outlet.name})
 		flows.related("visits", outlet_values)
 		flows.related("complaints", outlet_values)
 	elif kind == "orders" and customer:
@@ -51,8 +52,8 @@ def record_flows(details, kind, doc, customer_context):
 		day = str(doc.get("attendance_date"))
 		flows.action("attendance_requests", {"from_date": day, "to_date": day})
 
-	if kind in ("customer_intakes", "visits"):
-		flows.capture_actions(kind, doc, outlet_values, source_label)
+	if kind == "visits" and customer:
+		flows.action("complaints", outlet_values, source_label)
 	if kind in ("stock_handovers", "stock_counts") and doc.get("warehouse") and doc.get("item"):
 		flows.related("stock", {"warehouse": doc.warehouse, "item_code": doc.item})
 	if kind == "demo_observations":
@@ -66,7 +67,10 @@ def record_flows(details, kind, doc, customer_context):
 	if kind != "outlets" and outlet:
 		flows.link("outlets", outlet.name, customer.name)
 
-	return {"actions": flows.actions, "related": list(flows.links.values())}
+	result = {"actions": flows.actions, "related": list(flows.links.values())}
+	if kind == "outlets" and outlet and can_set_preferred_outlet(outlet, customer.name):
+		result["default_outlet_customer"] = customer.name
+	return result
 
 
 class _RecordFlows:
@@ -85,13 +89,13 @@ class _RecordFlows:
 			return customer, doc if kind == "outlets" and customer else None
 		customer_name = doc.get("customer") or doc.get("linked_customer")
 		customer = self.details.document("customers", customer_name)
-		address = doc.get("outlet") or doc.get("customer_address") or doc.get("linked_address")
+		address = doc.get("outlet") or doc.get("shipping_address_name") or doc.get("linked_address")
 		outlet = self.details.document("outlets", address, customer.name) if customer else None
 		return customer, outlet
 
 	def customer_actions(self, kind, customer, outlet, source_label):
 		values = {"customer": customer.name}
-		order = {**values, **({"customer_address": outlet.name} if outlet else {})}
+		order = {**values, **({"shipping_address_name": outlet.name} if outlet else {})}
 		self.action("orders", order)
 		if kind == "customers":
 			for related in ("outlets", "contacts", "collections"):
@@ -106,18 +110,6 @@ class _RecordFlows:
 			self._add_links(self.details.references(related, rows, customer))
 		for related in ("orders", "visits", "complaints"):
 			self.related(related, {"customer": customer})
-
-	def capture_actions(self, kind, doc, values, source_label):
-		if not values:
-			intake = doc.name if kind == "customer_intakes" else doc.get("customer_intake")
-			source = self.details.document("customer_intakes", intake)
-			if source and source.get("review_status") != "Rejected":
-				values = {"customer_intake": source.name}
-				source_label = source.get("customer_name") or source.name
-		if values:
-			if kind == "customer_intakes":
-				self.action("visits", values, source_label)
-			self.action("complaints", values, source_label)
 
 	def action(self, kind, values, source_label=None):
 		if kind in CAPTURE_ACTIONS or can_create(RECORDS[kind], self.details.scope):
