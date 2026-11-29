@@ -143,21 +143,16 @@ class PositionOfSale:
 				frappe.throw(_("There is insufficient stock in batch {0}.").format(batch))
 
 	def _profile(self):
-		pilot = frappe.conf.get("fieldsales_pos_profiles") or {}
-		if not isinstance(pilot, dict) or not pilot:
-			frappe.throw(_("Field POS is not enabled for your account."), frappe.PermissionError)
-		if frappe.db.get_single_value("POS Settings", "invoice_type") != "Sales Invoice":
-			frappe.throw(_("Field POS requires the site's direct Sales Invoice POS mode."))
-		names = frappe.get_all("POS Profile User", filters={
-			"parent": ["in", list(pilot)], "parenttype": "POS Profile", "user": self.user,
-		}, pluck="parent")
-		profiles = frappe.get_all("POS Profile", filters={
-			"name": ["in", names], "company": self.scope.company, "disabled": 0,
-		}, pluck="name") if names else []
-		if len(profiles) != 1:
-			frappe.throw(_("Ask your administrator to assign one approved Field POS profile."), frappe.PermissionError)
-		check_pos_profile_access(profiles[0])
-		doc = frappe.get_doc("POS Profile", profiles[0])
+		pilot = frappe.conf.get("fieldsales_pos_profiles")
+		if pilot is not None and not isinstance(pilot, dict):
+			frappe.throw(_("Ask your administrator to correct the Field POS pilot profile configuration."))
+		doc = self._assigned_profile(pilot)
+		invoice_type = frappe.db.get_single_value("POS Settings", "invoice_type")
+		if invoice_type != "Sales Invoice":
+			frappe.throw(_(
+				"Field POS found your profile. In POS Settings, Invoice Type Created via POS Screen "
+				"must be Sales Invoice. The site currently uses {0}."
+			).format(invoice_type or _("no configured invoice type")))
 		if {row.user for row in doc.applicable_for_users} != {self.user}:
 			frappe.throw(_("Field POS requires a profile dedicated to one Product Placement Officer."))
 		if not doc.update_stock or not doc.currency or not doc.selling_price_list:
@@ -167,17 +162,36 @@ class PositionOfSale:
 			or not frappe.has_permission("Warehouse", "select", doc=doc.warehouse)):
 			frappe.throw(_("The Field POS custody warehouse is unavailable."), frappe.PermissionError)
 		if frappe.db.exists("POS Profile", {
-			"name": ["in", [name for name in pilot if name != doc.name]], "warehouse": doc.warehouse, "disabled": 0,
+			"name": ["!=", doc.name], "company": self.scope.company,
+			"warehouse": doc.warehouse, "disabled": 0,
 		}):
-			frappe.throw(_("Use a dedicated custody warehouse for this Field POS profile."))
-		approved = pilot.get(doc.name)
-		if not isinstance(approved, list) or not approved or not all(isinstance(group, str) for group in approved):
-			frappe.throw(_("Configure approved vegetable-seed item groups for this profile."))
-		approved_groups = _descendants("Item Group", approved)
-		groups = _descendants("Item Group", [row.item_group for row in doc.item_groups])
-		if not groups or not groups <= approved_groups:
-			frappe.throw(_("Set the POS profile item groups to approved vegetable-seed groups."))
-		return doc, sorted(groups)
+			frappe.throw(_("Choose a custody warehouse dedicated to this POS profile."))
+		return doc, _profile_item_groups(doc, pilot)
+
+	def _assigned_profile(self, pilot):
+		links = frappe.get_all("POS Profile User", filters={
+			"parenttype": "POS Profile", "parentfield": "applicable_for_users", "user": self.user,
+		}, fields=["parent", "default"])
+		profiles = frappe.get_all("POS Profile", filters={
+			"name": ["in", sorted({row.parent for row in links})], "company": self.scope.company, "disabled": 0,
+		}, pluck="name") if links else []
+		if not profiles:
+			frappe.throw(_(
+				"Add your login under Applicable for Users on an enabled POS Profile for your Field Sales company."
+			), frappe.PermissionError)
+		if pilot is not None:
+			profiles = [name for name in profiles if name in pilot]
+			if not profiles:
+				frappe.throw(_(
+					"Your POS Profile is assigned in ERPNext. Ask your administrator to include it in the site's Field POS pilot list."
+				), frappe.PermissionError)
+		if len(profiles) > 1:
+			defaults = {row.parent for row in links if row.default and row.parent in profiles}
+			if len(defaults) != 1:
+				frappe.throw(_("Set one assigned POS Profile as Default for your user in Applicable for Users."))
+			profiles = list(defaults)
+		check_pos_profile_access(profiles[0])
+		return frappe.get_doc("POS Profile", profiles[0])
 
 	def _cash_mode(self):
 		modes = [row.mode_of_payment for row in self.profile.payments]
@@ -221,6 +235,25 @@ class PositionOfSale:
 	@staticmethod
 	def _opening_data(row):
 		return {"name": row.name, "started": str(row.period_start_date)} if row else None
+
+
+def _profile_item_groups(profile, pilot):
+	if pilot is None:
+		approved = [
+			name for name in frappe.get_all("Item Group", pluck="name")
+			if " ".join(name.casefold().replace("-", " ").replace("_", " ").split())
+			in {"vegetable seed", "vegetable seeds"}
+		]
+		if not approved:
+			frappe.throw(_("Create a Vegetable Seeds Item Group and select it on the POS Profile."))
+	else:
+		approved = pilot[profile.name]
+		if not isinstance(approved, list) or not approved or not all(isinstance(group, str) for group in approved):
+			frappe.throw(_("Configure approved vegetable-seed item groups for this profile in the pilot list."))
+	groups = _descendants("Item Group", [row.item_group for row in profile.item_groups])
+	if not groups or not groups <= _descendants("Item Group", approved):
+		frappe.throw(_("Set Item Groups on the POS Profile to Vegetable Seeds or its approved subgroups."))
+	return sorted(groups)
 
 
 def _descendants(doctype, groups):
