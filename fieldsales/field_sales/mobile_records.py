@@ -1,16 +1,13 @@
-import base64
-import binascii
 import hashlib
 import json
-from io import BytesIO
 
 import frappe
 from frappe import _
 from frappe.utils import nowdate
-from PIL import Image
 
 from fieldsales.field_sales import capture
 from fieldsales.field_sales.mobile_fields import prepare_values
+from fieldsales.field_sales.mobile_images import decode_photo
 from fieldsales.field_sales.mobile_native import build_document
 from fieldsales.field_sales.mobile_schema import ATTACHMENT, REPORT
 from fieldsales.field_sales.mobile_scope import CAPTURES, can_create, read_scope
@@ -105,7 +102,7 @@ def create_record(kind, record, scope, policy, mutation_id, payload):
 		return _replay(receipt, record, scope, actor, fingerprint)
 
 	values = prepare_values(record, payload, scope, policy)
-	photo = _decode_photo(values.pop(ATTACHMENT)) if ATTACHMENT in values else None
+	photo = decode_photo(values.pop(ATTACHMENT)) if ATTACHMENT in values else None
 	if record.doctype == REPORT:
 		_validate_report(kind, values)
 		doc = frappe.get_doc({
@@ -172,20 +169,3 @@ def record_summary(record, doc):
 	else:
 		status = doc.get(record.status) if record.status else None
 	return {"name": doc.name, "title": str(title), "status": status, "modified": str(doc.modified)}
-
-
-def _decode_photo(value):
-	try:
-		content = base64.b64decode(value, validate=True)
-	except (ValueError, binascii.Error):
-		frappe.throw(_("Choose a readable JPEG or PNG photo."))
-	if len(content) <= 4 * 1024 * 1024:
-		try:
-			with Image.open(BytesIO(content), formats=["JPEG", "PNG"]) as image:
-				if image.width * image.height <= 20_000_000:
-					extension = "jpg" if image.format == "JPEG" else "png"
-					image.verify()
-					return content, extension
-		except (OSError, SyntaxError, Image.DecompressionBombError):
-			pass
-	frappe.throw(_("Choose a valid JPEG or PNG photo under 4 MB."))

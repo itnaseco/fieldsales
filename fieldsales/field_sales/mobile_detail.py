@@ -11,7 +11,11 @@ from fieldsales.field_sales.mobile_schema import ATTACHMENT, RECORDS, REPORT
 from fieldsales.field_sales.mobile_scope import CAPTURES, customer_filters, read_scope
 
 
+CUSTOMER_GROUPS = ("orders", "outlets", "contacts", "visits", "complaints", "collections", "deliveries")
+
+
 FIELDS = {
+	"bank_evidence": ("customer", "sales_order", "amount", "currency", "reference", "activity_date"),
 	"customers": ("customer_primary_contact",),
 	"outlets": ("email_id",),
 	"contacts": ("designation", "phone"),
@@ -60,7 +64,44 @@ class RecordDetails:
 			**record_summary(record, doc), "kind": actual_kind,
 			"fields": _fields(actual_kind, record, doc), "lines": _lines(actual_kind, record, doc),
 			**record_flows(self, actual_kind, doc, customer),
+			**self._related_and_receipts(actual_kind, doc),
 			**({"contact_channels": _contact_channels(doc, self.scope.company)} if kind == "contacts" else {}),
+		}
+
+	def _related_and_receipts(self, kind, doc):
+		if kind == "customers":
+			groups = [self.customer_related(doc.name, group) for group in CUSTOMER_GROUPS]
+			return {
+				"related_groups": [group for group in groups if group["count"]],
+				"related": [row for group in groups for row in group["rows"]],
+			}
+		if kind == "orders":
+			from fieldsales.field_sales.mobile_receipts import order_receipts
+
+			return {"can_attach_bank_receipt": doc.has_permission("write"), "bank_receipts": order_receipts(self, doc)}
+		return {}
+
+	def customer_related(self, customer, kind, start=0):
+		if kind not in CUSTOMER_GROUPS or not 0 <= start <= 10000:
+			frappe.throw(_("Invalid Customer related-record page."))
+		if not self.document("customers", customer):
+			frappe.throw(_("This customer is unavailable to your Field Sales account."), frappe.PermissionError)
+		record = RECORDS[kind]
+		if kind in LINKED_MASTERS:
+			filters = self._linked_master_filters(kind, customer)
+			rows = self.linked_master_rows(kind, customer, start=start)
+		else:
+			filters = self._record_conditions(kind, {"customer": customer})
+			rows = self.find_rows(kind, {"customer": customer}, start=start)
+		read = frappe.get_all if record.doctype in CAPTURES else frappe.get_list
+		count = 0
+		if filters is not None and (rows or start):
+			total = read(record.doctype, filters=filters, fields=[{"COUNT": "name", "as": "total"}], order_by="", limit=1)
+			count = total[0].total if total else 0
+		end = start + len(rows)
+		return {
+			"kind": kind, "count": count, "rows": self.references(kind, rows, customer),
+			"next_start": end if rows and end < count else None,
 		}
 
 	def document(self, kind, name, customer=None):
@@ -84,46 +125,59 @@ class RecordDetails:
 		self._documents[key] = result
 		return result
 
-	def find_rows(self, kind, wanted, limit=RELATED_LIMIT):
+	def find_rows(self, kind, wanted, limit=RELATED_LIMIT, start=0):
+		record = RECORDS[kind]
+		conditions = self._record_conditions(kind, wanted)
+		if conditions is None:
+			return []
+		read = frappe.get_all if record.doctype in CAPTURES else frappe.get_list
+		return read(record.doctype, filters=conditions, fields=summary_fields(kind, record),
+			order_by="modified desc, name desc", limit=limit, start=start)
+
+	def _record_conditions(self, kind, wanted):
 		record = RECORDS[kind]
 		filters, notice = read_scope(record, self.scope, self.policy)
 		if notice or filters is None:
-			return []
+			return None
 		filters = section_filters(kind, filters)
-		conditions = [
+		return [
 			[key, *value] if isinstance(value, list) else [key, "=", value]
 			for entries in (filters, wanted) for key, value in entries.items()
 		]
-		read = frappe.get_all if record.doctype in CAPTURES else frappe.get_list
-		return read(record.doctype, filters=conditions, fields=summary_fields(kind, record),
-			order_by="modified desc", limit=limit)
 
-	def linked_master_rows(self, kind, customer=None, name=None):
+	def linked_master_rows(self, kind, customer=None, name=None, start=0):
+		doctype = RECORDS[kind].doctype
+		filters = self._linked_master_filters(kind, customer, name)
+		if filters is None:
+			return []
+		fields = list(dict.fromkeys(["name", "modified", RECORDS[kind].title]))
+		if doctype == "Address":
+			fields.append("is_shipping_address")
+		order = "is_shipping_address desc, modified desc, name desc" if doctype == "Address" else "modified desc, name desc"
+		return frappe.get_list(doctype, filters=filters, fields=fields, order_by=order,
+			limit=1 if name else RELATED_LIMIT, start=start)
+
+	def _linked_master_filters(self, kind, customer, name=None):
 		doctype = RECORDS[kind].doctype
 		if not frappe.has_permission(doctype, "read"):
-			return []
+			return None
 		if customer is None and (not name or not frappe.db.exists(
 			RECEIPT, dict(self.scope, actor=frappe.session.user, target_type=doctype, target_name=name),
 		)):
-			return []
+			return None
 		filters = [[doctype, "name", "=", name]] if name else []
 		if doctype == "Address":
 			filters.append([doctype, "disabled", "=", 0])
 		if customer:
 			if not self.document("customers", customer):
-				return []
+				return None
 			filters.extend([
 				["Dynamic Link", "parenttype", "=", doctype],
 				["Dynamic Link", "parentfield", "=", "links"],
 				["Dynamic Link", "link_doctype", "=", "Customer"],
 				["Dynamic Link", "link_name", "=", customer],
 			])
-		fields = list(dict.fromkeys(["name", "modified", RECORDS[kind].title]))
-		if doctype == "Address":
-			fields.append("is_shipping_address")
-		order = "is_shipping_address desc, modified desc" if doctype == "Address" else "modified desc"
-		return frappe.get_list(doctype, filters=filters, fields=fields, order_by=order,
-			limit=1 if name else RELATED_LIMIT)
+		return filters
 
 	def customers(self, doc, customer=None):
 		if doc.doctype not in ("Address", "Contact"):
@@ -210,7 +264,7 @@ def _values(doc, specs):
 		elif df.fieldtype in ("Text Editor", "HTML Editor"):
 			value = strip_html(value)
 		if isinstance(value, (str, int, float)):
-			values.append({"label": _(label or df.label), "value": str(value)})
+			values.append({"key": key, "label": _(label or df.label), "value": str(value)})
 		elif df.fieldtype in ("Date", "Datetime", "Time"):
-			values.append({"label": _(label or df.label), "value": str(value)})
+			values.append({"key": key, "label": _(label or df.label), "value": str(value)})
 	return values

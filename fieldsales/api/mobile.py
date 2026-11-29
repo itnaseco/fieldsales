@@ -5,6 +5,7 @@ from fieldsales.field_sales.access import require_officer
 from fieldsales.field_sales.mobile_detail import RecordDetails
 from fieldsales.field_sales.mobile_fields import describe_form, lookup
 from fieldsales.field_sales.mobile_outlets import set_preferred_outlet, update_outlet_gps
+from fieldsales.field_sales.mobile_receipts import attach_receipt, receipt_image
 from fieldsales.field_sales.mobile_records import create_record as save_record
 from fieldsales.field_sales.mobile_records import list_records as get_records
 from fieldsales.field_sales.mobile_scope import can_create, record_type
@@ -21,6 +22,25 @@ def record_detail(kind: str, name: str, customer: str | None = None):
 	scope, policy = require_officer()
 	record_type(kind)
 	return RecordDetails(scope, policy).open(kind, name, customer)
+
+
+@frappe.whitelist(methods=["GET"])
+def customer_related(customer: str, kind: str, start: int = 0):
+	scope, policy = require_officer()
+	return RecordDetails(scope, policy).customer_related(customer, kind, start)
+
+
+@frappe.whitelist(methods=["POST"])
+def attach_bank_receipt(order: str, company: str, territory: str, access_policy: str, photo: str):
+	scope, policy = _current_scope(company, territory, access_policy)
+	return attach_receipt(RecordDetails(scope, policy), order, photo)
+
+
+@frappe.whitelist(methods=["GET"])
+def bank_receipt_image(order: str, name: str, thumbnail: bool = False):
+	scope, policy = require_officer()
+	frappe.local.response_headers["Cache-Control"] = "private, no-store"
+	return receipt_image(RecordDetails(scope, policy), order, name, thumbnail)
 
 
 @frappe.whitelist(methods=["GET"])

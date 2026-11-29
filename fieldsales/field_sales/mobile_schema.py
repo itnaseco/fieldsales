@@ -64,11 +64,7 @@ RECORDS = {
 	), "status", "items", (
 		F("item_code", True), F("qty", True), F("uom"),
 	)),
-	"bank_evidence": report(
-		"Bank Payment Evidence", CUSTOMER, ORDER, *AMOUNT,
-		F("reference", label="Bank reference"),
-		F(ATTACHMENT, True, "Bank receipt photo", "photo"),
-	),
+	"bank_evidence": Record(REPORT, "subject", status="review_status", report_type="Bank Payment Evidence"),
 	"collections": report(
 		"Collection", CUSTOMER, F("sales_order"), *AMOUNT, F("payment_method", True),
 		F("reference", True, "Receipt or collection reference"), F("notes"), PHOTO,

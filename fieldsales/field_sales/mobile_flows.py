@@ -19,33 +19,20 @@ def record_flows(details, kind, doc, customer_context):
 
 	if kind in ("customers", "outlets") and customer:
 		flows.customer_actions(kind, customer, outlet, source_label)
-	if kind == "customers":
-		flows.customer_records(doc.name)
-	elif kind == "outlets" and outlet:
-		flows.related("orders", {"customer": customer.name, "shipping_address_name": outlet.name})
-		flows.related("visits", outlet_values)
-		flows.related("complaints", outlet_values)
-	elif kind == "orders" and customer:
+	if kind == "orders" and customer:
 		values = {**customer_values, "sales_order": doc.name}
-		flows.action("bank_evidence", values)
 		flows.action("collections", values)
 		flows.action("deliveries", {**outlet_values, "sales_order": doc.name})
-		for related in ("bank_evidence", "collections", "deliveries"):
-			flows.related(related, {"sales_order": doc.name})
 	elif kind == "deliveries" and customer and doc.get("delivery_note"):
 		values = {**outlet_values, **_present(doc, ("delivery_note", "item", "batch", "uom"))}
 		flows.action("returns", values)
-		flows.related("returns", {"delivery_note": doc.get("delivery_note")})
 	elif kind == "demo_farms":
 		if doc.get("review_status") != "Rejected":
 			flows.action("demo_observations", {"related_report": doc.name})
-		flows.related("demo_observations", {"related_report": doc.name})
 	elif kind == "stock":
 		values = {"warehouse": doc.warehouse, "item": doc.item_code, "uom": doc.get("stock_uom")}
 		flows.action("stock_counts", values)
 		flows.action("stock_handovers", values)
-		for related in ("stock_counts", "stock_handovers"):
-			flows.related(related, {"warehouse": doc.warehouse, "item": doc.item_code})
 	elif kind == "stock_handovers":
 		flows.action("stock_counts", _present(doc, HANDOVER_FIELDS))
 	elif kind == "attendance" and doc.get("attendance_date"):
@@ -54,20 +41,7 @@ def record_flows(details, kind, doc, customer_context):
 
 	if kind == "visits" and customer:
 		flows.action("complaints", outlet_values, source_label)
-	if kind in ("stock_handovers", "stock_counts") and doc.get("warehouse") and doc.get("item"):
-		flows.related("stock", {"warehouse": doc.warehouse, "item_code": doc.item})
-	if kind == "demo_observations":
-		flows.link("demo_farms", doc.get("related_report"))
-	if kind != "orders":
-		flows.link("orders", doc.get("sales_order"))
-	if kind != "customer_intakes":
-		flows.link("customer_intakes", doc.get("customer_intake"))
-	if kind not in ("customers", "contacts", "outlets") and customer:
-		flows.link("customers", customer.name)
-	if kind != "outlets" and outlet:
-		flows.link("outlets", outlet.name, customer.name)
-
-	result = {"actions": flows.actions, "related": list(flows.links.values())}
+	result = {"actions": flows.actions}
 	if kind == "outlets" and outlet:
 		if can_set_preferred_outlet(outlet, customer.name):
 			result["default_outlet_customer"] = customer.name
@@ -80,14 +54,12 @@ class _RecordFlows:
 	def __init__(self, details):
 		self.details = details
 		self.actions = []
-		self.links = {}
 
 	def customer_and_outlet(self, kind, doc, customer_context):
 		if kind == "customers":
 			return doc, None
 		if kind in ("contacts", "outlets"):
 			rows = self.details.customers(doc, customer_context)
-			self._add_links(self.details.references("customers", rows))
 			customer = rows[0] if len(rows) == 1 else None
 			return customer, doc if kind == "outlets" and customer else None
 		customer_name = doc.get("customer") or doc.get("linked_customer")
@@ -107,31 +79,12 @@ class _RecordFlows:
 		for related in ("visits", "complaints"):
 			self.action(related, capture, source_label)
 
-	def customer_records(self, customer):
-		for related in ("outlets", "contacts"):
-			rows = self.details.linked_master_rows(related, customer)
-			self._add_links(self.details.references(related, rows, customer))
-		for related in ("orders", "visits", "complaints"):
-			self.related(related, {"customer": customer})
-
 	def action(self, kind, values, source_label=None):
 		if kind in CAPTURE_ACTIONS or can_create(RECORDS[kind], self.details.scope):
 			self.actions.append({
 				"kind": kind, "values": {key: value for key, value in values.items() if value is not None},
 				**({"source_label": source_label} if source_label else {}),
 			})
-
-	def related(self, kind, filters):
-		self._add_links(self.details.references(kind, self.details.find_rows(kind, filters)))
-
-	def link(self, kind, name, customer=None):
-		doc = self.details.document(kind, name, customer)
-		if doc:
-			self._add_links(self.details.references(kind, [doc], customer))
-
-	def _add_links(self, references):
-		for ref in references:
-			self.links[(ref["kind"], ref["name"])] = ref
 
 
 def _present(doc, fields):
