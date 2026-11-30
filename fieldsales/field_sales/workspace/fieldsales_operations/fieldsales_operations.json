@@ -30,13 +30,7 @@
  ],
  "shortcuts": [
   {
-   "label": "Customers",
-   "link_to": "Customer",
-   "type": "DocType",
-   "doc_view": "List"
-  },
-  {
-   "label": "Visits",
+   "label": "Customer Visits",
    "link_to": "Field Sales Visit",
    "type": "DocType",
    "doc_view": "List"
@@ -46,7 +40,61 @@
    "link_to": "Field Sales Report",
    "type": "DocType",
    "doc_view": "List"
+  },
+  {
+   "label": "Trade Shows & Events",
+   "link_to": "Field Sales Report",
+   "type": "DocType",
+   "doc_view": "List",
+   "stats_filter": "[[\"Field Sales Report\",\"report_type\",\"=\",\"Event Participation\"]]",
+   "format": "{}"
+  },
+  {
+   "label": "Demo Farms",
+   "link_to": "Field Sales Report",
+   "type": "DocType",
+   "doc_view": "List",
+   "stats_filter": "[[\"Field Sales Report\",\"report_type\",\"=\",\"Demo Farm\"]]",
+   "format": "{}"
+  },
+  {
+   "label": "Demo Farm Observations",
+   "link_to": "Field Sales Report",
+   "type": "DocType",
+   "doc_view": "List",
+   "stats_filter": "[[\"Field Sales Report\",\"report_type\",\"=\",\"Demo Observation\"]]",
+   "format": "{}"
   }
  ],
- "content": "[{\"id\":\"fieldsales_operations-1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customers\",\"col\":4}},{\"id\":\"fieldsales_operations-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Visits\",\"col\":4}},{\"id\":\"fieldsales_operations-3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Field Reports\",\"col\":4}}]"
+ "content": "[{\"id\":\"fieldsales_operations-1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customer Visits\",\"col\":6}},{\"id\":\"fieldsales_operations-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Field Reports\",\"col\":6}},{\"id\":\"fieldsales_operations-3\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Field Marketing</b></span>\",\"col\":12}},{\"id\":\"fieldsales_operations-4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Trade Shows & Events\",\"col\":4}},{\"id\":\"fieldsales_operations-5\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Demo Farms\",\"col\":4}},{\"id\":\"fieldsales_operations-6\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Demo Farm Observations\",\"col\":4}},{\"id\":\"fieldsales_operations-7\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Navigation</b></span>\",\"col\":12}},{\"id\":\"fieldsales_operations-8\",\"type\":\"card\",\"data\":{\"card_name\":\"Field Records\",\"col\":4}}]",
+ "icon": "map",
+ "links": [
+  {
+   "type": "Card Break",
+   "label": "Field Records",
+   "link_count": 3,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Customers",
+   "link_to": "Customer",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Customer Visits",
+   "link_to": "Field Sales Visit",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Field Reports",
+   "link_to": "Field Sales Report",
+   "link_type": "DocType",
+   "is_query_report": 0
+  }
+ ]
 }

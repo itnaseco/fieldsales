@@ -20,6 +20,15 @@
   },
   {
    "role": "System Manager"
+  },
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "Delivery Manager"
+  },
+  {
+   "role": "Stock Manager"
   }
  ],
  "shortcuts": [
@@ -30,17 +39,141 @@
    "doc_view": "List"
   },
   {
-   "label": "Visits",
-   "link_to": "Field Sales Visit",
+   "label": "Sales Orders",
+   "link_to": "Sales Order",
    "type": "DocType",
    "doc_view": "List"
   },
   {
-   "label": "Complaints",
-   "link_to": "Field Sales Complaint",
+   "label": "Point of Sale",
+   "link_to": "point-of-sale",
+   "type": "Page"
+  },
+  {
+   "label": "Field Reports",
+   "link_to": "Field Sales Report",
    "type": "DocType",
    "doc_view": "List"
   }
  ],
- "content": "[{\"id\":\"fieldsales-1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customers\",\"col\":4}},{\"id\":\"fieldsales-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Visits\",\"col\":4}},{\"id\":\"fieldsales-3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Complaints\",\"col\":4}}]"
+ "content": "[{\"id\":\"fieldsales-1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customers\",\"col\":3}},{\"id\":\"fieldsales-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sales Orders\",\"col\":3}},{\"id\":\"fieldsales-3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Point of Sale\",\"col\":3}},{\"id\":\"fieldsales-4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Field Reports\",\"col\":3}},{\"id\":\"fieldsales-5\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Navigation</b></span>\",\"col\":12}},{\"id\":\"fieldsales-6\",\"type\":\"card\",\"data\":{\"card_name\":\"Customers & Sales\",\"col\":4}},{\"id\":\"fieldsales-7\",\"type\":\"card\",\"data\":{\"card_name\":\"Field Activity & Quality\",\"col\":4}},{\"id\":\"fieldsales-8\",\"type\":\"card\",\"data\":{\"card_name\":\"Stock & People\",\"col\":4}}]",
+ "icon": "home",
+ "links": [
+  {
+   "type": "Card Break",
+   "label": "Customers & Sales",
+   "link_count": 5,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Customers",
+   "link_to": "Customer",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Outlet Addresses",
+   "link_to": "Address",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Sales Orders",
+   "link_to": "Sales Order",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Sales Invoices",
+   "link_to": "Sales Invoice",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Point of Sale",
+   "link_to": "point-of-sale",
+   "link_type": "Page",
+   "is_query_report": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Field Activity & Quality",
+   "link_count": 4,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Customer Visits",
+   "link_to": "Field Sales Visit",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Field Reports",
+   "link_to": "Field Sales Report",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Customer Complaints",
+   "link_to": "Field Sales Complaint",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Support Issues",
+   "link_to": "Issue",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Stock & People",
+   "link_count": 5,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Delivery Notes",
+   "link_to": "Delivery Note",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Stock Entries",
+   "link_to": "Stock Entry",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Sales Persons",
+   "link_to": "Sales Person",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Attendance",
+   "link_to": "Attendance",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Employee Incentives",
+   "link_to": "Employee Incentive",
+   "link_type": "DocType",
+   "is_query_report": 0
+  }
+ ]
 }

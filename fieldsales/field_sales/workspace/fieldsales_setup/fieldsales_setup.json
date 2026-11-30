@@ -21,11 +21,143 @@
    "doc_view": "List"
   },
   {
-   "label": "Sync Receipts",
+   "label": "POS Profiles",
+   "link_to": "POS Profile",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Mobile Sync Receipts",
    "link_to": "Field Sales Sync Receipt",
    "type": "DocType",
    "doc_view": "List"
+  },
+  {
+   "label": "Legacy Bank Payment Evidence",
+   "link_to": "Field Sales Report",
+   "type": "DocType",
+   "doc_view": "List",
+   "stats_filter": "[[\"Field Sales Report\",\"report_type\",\"=\",\"Bank Payment Evidence\"]]",
+   "format": "{}"
   }
  ],
- "content": "[{\"id\":\"fieldsales_setup-1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"User Permissions\",\"col\":4}},{\"id\":\"fieldsales_setup-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sync Receipts\",\"col\":4}}]"
+ "content": "[{\"id\":\"fieldsales_setup-1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"User Permissions\",\"col\":4}},{\"id\":\"fieldsales_setup-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"POS Profiles\",\"col\":4}},{\"id\":\"fieldsales_setup-3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Mobile Sync Receipts\",\"col\":4}},{\"id\":\"fieldsales_setup-4\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Payment Evidence Archive</b></span>\",\"col\":12}},{\"id\":\"fieldsales_setup-5\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Legacy Bank Payment Evidence\",\"col\":4}},{\"id\":\"fieldsales_setup-6\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Navigation</b></span>\",\"col\":12}},{\"id\":\"fieldsales_setup-7\",\"type\":\"card\",\"data\":{\"card_name\":\"Access & Coverage\",\"col\":4}},{\"id\":\"fieldsales_setup-8\",\"type\":\"card\",\"data\":{\"card_name\":\"POS Configuration\",\"col\":4}},{\"id\":\"fieldsales_setup-9\",\"type\":\"card\",\"data\":{\"card_name\":\"Items & Pricing\",\"col\":4}},{\"id\":\"fieldsales_setup-10\",\"type\":\"card\",\"data\":{\"card_name\":\"Mobile Records & History\",\"col\":4}}]",
+ "icon": "settings",
+ "links": [
+  {
+   "type": "Card Break",
+   "label": "Access & Coverage",
+   "link_count": 3,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "User Permissions",
+   "link_to": "User Permission",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Territories",
+   "link_to": "Territory",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Sales Persons",
+   "link_to": "Sales Person",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "POS Configuration",
+   "link_count": 3,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "POS Profiles",
+   "link_to": "POS Profile",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "POS Settings",
+   "link_to": "POS Settings",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Modes of Payment",
+   "link_to": "Mode of Payment",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Items & Pricing",
+   "link_count": 4,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Items",
+   "link_to": "Item",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Item Groups",
+   "link_to": "Item Group",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Price Lists",
+   "link_to": "Price List",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Item Prices",
+   "link_to": "Item Price",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Mobile Records & History",
+   "link_count": 3,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Mobile Sync Receipts",
+   "link_to": "Field Sales Sync Receipt",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Legacy Field Assignments",
+   "link_to": "Field Sales Assignment",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Legacy Customer Intake",
+   "link_to": "Field Sales Customer Intake",
+   "link_type": "DocType",
+   "is_query_report": 0
+  }
+ ]
 }

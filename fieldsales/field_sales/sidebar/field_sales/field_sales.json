@@ -14,15 +14,151 @@
    "link_to": "FieldSales",
    "icon": "home",
    "child": 0,
-   "is_default_module": 1
+   "is_default_module": 0
   },
   {
    "type": "Section Break",
-   "label": "Field Work",
-   "icon": "map",
-   "collapsible": 1,
+   "label": "Customers",
+   "icon": "users",
+   "child": 0,
    "indent": 1,
+   "collapsible": 1,
    "keep_closed": 0
+  },
+  {
+   "type": "Link",
+   "label": "Customer Desk",
+   "link_type": "Workspace",
+   "link_to": "FieldSales Customers",
+   "icon": "users",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Customers",
+   "link_type": "DocType",
+   "link_to": "Customer",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Outlet Addresses",
+   "link_type": "DocType",
+   "link_to": "Address",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Customer Contacts",
+   "link_type": "DocType",
+   "link_to": "Contact",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Customer Groups",
+   "link_type": "DocType",
+   "link_to": "Customer Group",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Section Break",
+   "label": "Sales & POS",
+   "icon": "shopping-cart",
+   "child": 0,
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 0
+  },
+  {
+   "type": "Link",
+   "label": "Sales and POS Desk",
+   "link_type": "Workspace",
+   "link_to": "FieldSales Sales and POS",
+   "icon": "shopping-cart",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Sales Orders",
+   "link_type": "DocType",
+   "link_to": "Sales Order",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Point of Sale",
+   "link_type": "Page",
+   "link_to": "point-of-sale",
+   "icon": "dashboard",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Sales Invoices",
+   "link_type": "DocType",
+   "link_to": "Sales Invoice",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Payment Entries",
+   "link_type": "DocType",
+   "link_to": "Payment Entry",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "POS Invoices",
+   "link_type": "DocType",
+   "link_to": "POS Invoice",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "POS Opening Entries",
+   "link_type": "DocType",
+   "link_to": "POS Opening Entry",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "POS Closing Entries",
+   "link_type": "DocType",
+   "link_to": "POS Closing Entry",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Section Break",
+   "label": "Field Activity",
+   "icon": "map",
+   "child": 0,
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 1
   },
   {
    "type": "Link",
@@ -35,16 +171,7 @@
   },
   {
    "type": "Link",
-   "label": "Legacy customer intake",
-   "link_type": "DocType",
-   "link_to": "Field Sales Customer Intake",
-   "icon": "list",
-   "child": 1,
-   "is_default_module": 1
-  },
-  {
-   "type": "Link",
-   "label": "Visits",
+   "label": "Customer Visits",
    "link_type": "DocType",
    "link_to": "Field Sales Visit",
    "icon": "list",
@@ -62,11 +189,84 @@
   },
   {
    "type": "Section Break",
+   "label": "Stock & Delivery",
+   "icon": "stock",
+   "child": 0,
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 1
+  },
+  {
+   "type": "Link",
+   "label": "Stock and Delivery Desk",
+   "link_type": "Workspace",
+   "link_to": "FieldSales Stock and Delivery",
+   "icon": "stock",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Delivery Notes",
+   "link_type": "DocType",
+   "link_to": "Delivery Note",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Stock Entries",
+   "link_type": "DocType",
+   "link_to": "Stock Entry",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Stock Reconciliations",
+   "link_type": "DocType",
+   "link_to": "Stock Reconciliation",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Stock Balance",
+   "link_type": "Report",
+   "link_to": "Stock Balance",
+   "icon": "dashboard",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Warehouses",
+   "link_type": "DocType",
+   "link_to": "Warehouse",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Seed Batches",
+   "link_type": "DocType",
+   "link_to": "Batch",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Section Break",
    "label": "Quality",
    "icon": "quality",
-   "collapsible": 1,
+   "child": 0,
    "indent": 1,
-   "keep_closed": 0
+   "collapsible": 1,
+   "keep_closed": 1
   },
   {
    "type": "Link",
@@ -79,7 +279,7 @@
   },
   {
    "type": "Link",
-   "label": "Complaints",
+   "label": "Customer Complaints",
    "link_type": "DocType",
    "link_to": "Field Sales Complaint",
    "icon": "list",
@@ -87,19 +287,200 @@
    "is_default_module": 1
   },
   {
+   "type": "Link",
+   "label": "Support Issues",
+   "link_type": "DocType",
+   "link_to": "Issue",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Quality Inspections",
+   "link_type": "DocType",
+   "link_to": "Quality Inspection",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
    "type": "Section Break",
-   "label": "Administration",
-   "icon": "settings",
-   "collapsible": 1,
+   "label": "People",
+   "icon": "organization",
+   "child": 0,
    "indent": 1,
+   "collapsible": 1,
    "keep_closed": 1
   },
   {
    "type": "Link",
-   "label": "Setup",
+   "label": "People Desk",
+   "link_type": "Workspace",
+   "link_to": "FieldSales People",
+   "icon": "organization",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Sales Persons",
+   "link_type": "DocType",
+   "link_to": "Sales Person",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Employees",
+   "link_type": "DocType",
+   "link_to": "Employee",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Attendance",
+   "link_type": "DocType",
+   "link_to": "Attendance",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Attendance Requests",
+   "link_type": "DocType",
+   "link_to": "Attendance Request",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Leave Applications",
+   "link_type": "DocType",
+   "link_to": "Leave Application",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Employee Advances",
+   "link_type": "DocType",
+   "link_to": "Employee Advance",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Expense Claims",
+   "link_type": "DocType",
+   "link_to": "Expense Claim",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Employee Incentives",
+   "link_type": "DocType",
+   "link_to": "Employee Incentive",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Section Break",
+   "label": "Setup & Records",
+   "icon": "settings",
+   "child": 0,
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 1
+  },
+  {
+   "type": "Link",
+   "label": "FieldSales Setup",
    "link_type": "Workspace",
    "link_to": "FieldSales Setup",
    "icon": "settings",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "POS Profiles",
+   "link_type": "DocType",
+   "link_to": "POS Profile",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "POS Settings",
+   "link_type": "DocType",
+   "link_to": "POS Settings",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Modes of Payment",
+   "link_type": "DocType",
+   "link_to": "Mode of Payment",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Items",
+   "link_type": "DocType",
+   "link_to": "Item",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Item Groups",
+   "link_type": "DocType",
+   "link_to": "Item Group",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Price Lists",
+   "link_type": "DocType",
+   "link_to": "Price List",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Item Prices",
+   "link_type": "DocType",
+   "link_to": "Item Price",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Territories",
+   "link_type": "DocType",
+   "link_to": "Territory",
+   "icon": "list",
    "child": 1,
    "is_default_module": 0
   },
@@ -114,9 +495,27 @@
   },
   {
    "type": "Link",
-   "label": "Sync Receipts",
+   "label": "Mobile Sync Receipts",
    "link_type": "DocType",
    "link_to": "Field Sales Sync Receipt",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 1
+  },
+  {
+   "type": "Link",
+   "label": "Legacy Field Assignments",
+   "link_type": "DocType",
+   "link_to": "Field Sales Assignment",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 1
+  },
+  {
+   "type": "Link",
+   "label": "Legacy Customer Intake",
+   "link_type": "DocType",
+   "link_to": "Field Sales Customer Intake",
    "icon": "list",
    "child": 1,
    "is_default_module": 1

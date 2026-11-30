@@ -1,0 +1,147 @@
+{
+ "doctype": "Workspace",
+ "name": "FieldSales Stock and Delivery",
+ "label": "FieldSales Stock and Delivery",
+ "title": "FieldSales Stock and Delivery",
+ "module": "Field Sales",
+ "app": "fieldsales",
+ "public": 1,
+ "standard": 1,
+ "type": "Workspace",
+ "icon": "stock",
+ "roles": [
+  {
+   "role": "Field Sales Officer"
+  },
+  {
+   "role": "Field Sales Reviewer"
+  },
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "Delivery Manager"
+  },
+  {
+   "role": "Stock Manager"
+  }
+ ],
+ "shortcuts": [
+  {
+   "label": "Delivery Notes",
+   "link_to": "Delivery Note",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Stock Entries",
+   "link_to": "Stock Entry",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Stock Balance",
+   "link_to": "Stock Balance",
+   "type": "Report"
+  },
+  {
+   "label": "Delivery Proofs",
+   "link_to": "Field Sales Report",
+   "type": "DocType",
+   "doc_view": "List",
+   "stats_filter": "[[\"Field Sales Report\",\"report_type\",\"=\",\"Delivery Proof\"]]",
+   "format": "{}"
+  },
+  {
+   "label": "Returns & Discrepancies",
+   "link_to": "Field Sales Report",
+   "type": "DocType",
+   "doc_view": "List",
+   "stats_filter": "[[\"Field Sales Report\",\"report_type\",\"=\",\"Return or Discrepancy\"]]",
+   "format": "{}"
+  },
+  {
+   "label": "Stock Handovers",
+   "link_to": "Field Sales Report",
+   "type": "DocType",
+   "doc_view": "List",
+   "stats_filter": "[[\"Field Sales Report\",\"report_type\",\"=\",\"Stock Handover\"]]",
+   "format": "{}"
+  },
+  {
+   "label": "Stock Counts",
+   "link_to": "Field Sales Report",
+   "type": "DocType",
+   "doc_view": "List",
+   "stats_filter": "[[\"Field Sales Report\",\"report_type\",\"=\",\"Stock Count\"]]",
+   "format": "{}"
+  }
+ ],
+ "links": [
+  {
+   "type": "Card Break",
+   "label": "Fulfillment",
+   "link_count": 2,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Sales Orders",
+   "link_to": "Sales Order",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Delivery Notes",
+   "link_to": "Delivery Note",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Custody Stock",
+   "link_count": 5,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Warehouses",
+   "link_to": "Warehouse",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Seed Batches",
+   "link_to": "Batch",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Stock Entries",
+   "link_to": "Stock Entry",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Stock Reconciliations",
+   "link_to": "Stock Reconciliation",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Stock Balance",
+   "link_to": "Stock Balance",
+   "link_type": "Report",
+   "is_query_report": 1
+  }
+ ],
+ "content": "[{\"id\":\"fieldsales_stock_and_delivery-1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Delivery Notes\",\"col\":4}},{\"id\":\"fieldsales_stock_and_delivery-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Stock Entries\",\"col\":4}},{\"id\":\"fieldsales_stock_and_delivery-3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Stock Balance\",\"col\":4}},{\"id\":\"fieldsales_stock_and_delivery-4\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Field Logistics Reports</b></span>\",\"col\":12}},{\"id\":\"fieldsales_stock_and_delivery-5\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Delivery Proofs\",\"col\":3}},{\"id\":\"fieldsales_stock_and_delivery-6\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Returns & Discrepancies\",\"col\":3}},{\"id\":\"fieldsales_stock_and_delivery-7\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Stock Handovers\",\"col\":3}},{\"id\":\"fieldsales_stock_and_delivery-8\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Stock Counts\",\"col\":3}},{\"id\":\"fieldsales_stock_and_delivery-9\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Navigation</b></span>\",\"col\":12}},{\"id\":\"fieldsales_stock_and_delivery-10\",\"type\":\"card\",\"data\":{\"card_name\":\"Fulfillment\",\"col\":4}},{\"id\":\"fieldsales_stock_and_delivery-11\",\"type\":\"card\",\"data\":{\"card_name\":\"Custody Stock\",\"col\":4}}]"
+}

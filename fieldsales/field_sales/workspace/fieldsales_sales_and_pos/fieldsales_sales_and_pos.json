@@ -1,0 +1,168 @@
+{
+ "doctype": "Workspace",
+ "name": "FieldSales Sales and POS",
+ "label": "FieldSales Sales and POS",
+ "title": "FieldSales Sales and POS",
+ "module": "Field Sales",
+ "app": "fieldsales",
+ "public": 1,
+ "standard": 1,
+ "type": "Workspace",
+ "icon": "shopping-cart",
+ "roles": [
+  {
+   "role": "Field Sales Officer"
+  },
+  {
+   "role": "Field Sales Reviewer"
+  },
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "Delivery Manager"
+  }
+ ],
+ "shortcuts": [
+  {
+   "label": "Sales Orders",
+   "link_to": "Sales Order",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Point of Sale",
+   "link_to": "point-of-sale",
+   "type": "Page"
+  },
+  {
+   "label": "Sales Invoices",
+   "link_to": "Sales Invoice",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Payment Entries",
+   "link_to": "Payment Entry",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "POS Sales Invoices",
+   "link_to": "Sales Invoice",
+   "type": "DocType",
+   "doc_view": "List",
+   "stats_filter": "[[\"Sales Invoice\",\"is_created_using_pos\",\"=\",1]]",
+   "format": "{}"
+  },
+  {
+   "label": "Collections",
+   "link_to": "Field Sales Report",
+   "type": "DocType",
+   "doc_view": "List",
+   "stats_filter": "[[\"Field Sales Report\",\"report_type\",\"=\",\"Collection\"]]",
+   "format": "{}"
+  }
+ ],
+ "links": [
+  {
+   "type": "Card Break",
+   "label": "Orders & Billing",
+   "link_count": 3,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Sales Orders",
+   "link_to": "Sales Order",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Sales Invoices",
+   "link_to": "Sales Invoice",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Payment Entries",
+   "link_to": "Payment Entry",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Point of Sale & Shifts",
+   "link_count": 4,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Point of Sale",
+   "link_to": "point-of-sale",
+   "link_type": "Page",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "POS Invoices",
+   "link_to": "POS Invoice",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "POS Opening Entries",
+   "link_to": "POS Opening Entry",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "POS Closing Entries",
+   "link_to": "POS Closing Entry",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "POS Configuration",
+   "link_count": 4,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "POS Profiles",
+   "link_to": "POS Profile",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "POS Settings",
+   "link_to": "POS Settings",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Modes of Payment",
+   "link_to": "Mode of Payment",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Price Lists",
+   "link_to": "Price List",
+   "link_type": "DocType",
+   "is_query_report": 0
+  }
+ ],
+ "content": "[{\"id\":\"fieldsales_sales_and_pos-1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sales Orders\",\"col\":3}},{\"id\":\"fieldsales_sales_and_pos-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Point of Sale\",\"col\":3}},{\"id\":\"fieldsales_sales_and_pos-3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sales Invoices\",\"col\":3}},{\"id\":\"fieldsales_sales_and_pos-4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Payment Entries\",\"col\":3}},{\"id\":\"fieldsales_sales_and_pos-5\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Field Checkout</b></span>\",\"col\":12}},{\"id\":\"fieldsales_sales_and_pos-6\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"POS Sales Invoices\",\"col\":4}},{\"id\":\"fieldsales_sales_and_pos-7\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Collections\",\"col\":4}},{\"id\":\"fieldsales_sales_and_pos-8\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Navigation</b></span>\",\"col\":12}},{\"id\":\"fieldsales_sales_and_pos-9\",\"type\":\"card\",\"data\":{\"card_name\":\"Orders & Billing\",\"col\":4}},{\"id\":\"fieldsales_sales_and_pos-10\",\"type\":\"card\",\"data\":{\"card_name\":\"Point of Sale & Shifts\",\"col\":4}},{\"id\":\"fieldsales_sales_and_pos-11\",\"type\":\"card\",\"data\":{\"card_name\":\"POS Configuration\",\"col\":4}}]"
+}

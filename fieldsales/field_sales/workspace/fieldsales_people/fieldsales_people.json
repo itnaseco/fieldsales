@@ -1,0 +1,129 @@
+{
+ "doctype": "Workspace",
+ "name": "FieldSales People",
+ "label": "FieldSales People",
+ "title": "FieldSales People",
+ "module": "Field Sales",
+ "app": "fieldsales",
+ "public": 1,
+ "standard": 1,
+ "type": "Workspace",
+ "icon": "organization",
+ "roles": [
+  {
+   "role": "Field Sales Officer"
+  },
+  {
+   "role": "Field Sales Reviewer"
+  },
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "HR User"
+  },
+  {
+   "role": "HR Manager"
+  },
+  {
+   "role": "Accounts Manager"
+  }
+ ],
+ "shortcuts": [
+  {
+   "label": "Sales Persons",
+   "link_to": "Sales Person",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Attendance",
+   "link_to": "Attendance",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Employee Incentives",
+   "link_to": "Employee Incentive",
+   "type": "DocType",
+   "doc_view": "List"
+  }
+ ],
+ "links": [
+  {
+   "type": "Card Break",
+   "label": "Officers",
+   "link_count": 2,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Sales Persons",
+   "link_to": "Sales Person",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Employees",
+   "link_to": "Employee",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Attendance & Leave",
+   "link_count": 3,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Attendance",
+   "link_to": "Attendance",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Attendance Requests",
+   "link_to": "Attendance Request",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Leave Applications",
+   "link_to": "Leave Application",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Claims, Advances & Incentives",
+   "link_count": 3,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Employee Advances",
+   "link_to": "Employee Advance",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Expense Claims",
+   "link_to": "Expense Claim",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Employee Incentives",
+   "link_to": "Employee Incentive",
+   "link_type": "DocType",
+   "is_query_report": 0
+  }
+ ],
+ "content": "[{\"id\":\"fieldsales_people-1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sales Persons\",\"col\":4}},{\"id\":\"fieldsales_people-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Attendance\",\"col\":4}},{\"id\":\"fieldsales_people-3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Employee Incentives\",\"col\":4}},{\"id\":\"fieldsales_people-4\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Navigation</b></span>\",\"col\":12}},{\"id\":\"fieldsales_people-5\",\"type\":\"card\",\"data\":{\"card_name\":\"Officers\",\"col\":4}},{\"id\":\"fieldsales_people-6\",\"type\":\"card\",\"data\":{\"card_name\":\"Attendance & Leave\",\"col\":4}},{\"id\":\"fieldsales_people-7\",\"type\":\"card\",\"data\":{\"card_name\":\"Claims, Advances & Incentives\",\"col\":4}}]"
+}

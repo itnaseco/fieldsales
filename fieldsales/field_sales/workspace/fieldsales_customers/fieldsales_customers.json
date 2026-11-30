@@ -1,0 +1,102 @@
+{
+ "doctype": "Workspace",
+ "name": "FieldSales Customers",
+ "label": "FieldSales Customers",
+ "title": "FieldSales Customers",
+ "module": "Field Sales",
+ "app": "fieldsales",
+ "public": 1,
+ "standard": 1,
+ "type": "Workspace",
+ "icon": "users",
+ "roles": [
+  {
+   "role": "Field Sales Officer"
+  },
+  {
+   "role": "Field Sales Reviewer"
+  },
+  {
+   "role": "Field Sales Quality Reviewer"
+  },
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "Delivery Manager"
+  }
+ ],
+ "shortcuts": [
+  {
+   "label": "Customers",
+   "link_to": "Customer",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Outlet Addresses",
+   "link_to": "Address",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Customer Contacts",
+   "link_to": "Contact",
+   "type": "DocType",
+   "doc_view": "List"
+  }
+ ],
+ "links": [
+  {
+   "type": "Card Break",
+   "label": "Customer Records",
+   "link_count": 3,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Customers",
+   "link_to": "Customer",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Outlet Addresses",
+   "link_to": "Address",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Customer Contacts",
+   "link_to": "Contact",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Customer Classification",
+   "link_count": 2,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Customer Groups",
+   "link_to": "Customer Group",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Territories",
+   "link_to": "Territory",
+   "link_type": "DocType",
+   "is_query_report": 0
+  }
+ ],
+ "content": "[{\"id\":\"fieldsales_customers-1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customers\",\"col\":4}},{\"id\":\"fieldsales_customers-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Outlet Addresses\",\"col\":4}},{\"id\":\"fieldsales_customers-3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customer Contacts\",\"col\":4}},{\"id\":\"fieldsales_customers-4\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Navigation</b></span>\",\"col\":12}},{\"id\":\"fieldsales_customers-5\",\"type\":\"card\",\"data\":{\"card_name\":\"Customer Records\",\"col\":4}},{\"id\":\"fieldsales_customers-6\",\"type\":\"card\",\"data\":{\"card_name\":\"Customer Classification\",\"col\":4}}]"
+}

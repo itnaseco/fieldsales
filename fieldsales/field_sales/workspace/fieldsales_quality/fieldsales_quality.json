@@ -21,7 +21,7 @@
  ],
  "shortcuts": [
   {
-   "label": "Complaints",
+   "label": "Customer Complaints",
    "link_to": "Field Sales Complaint",
    "type": "DocType",
    "doc_view": "List"
@@ -31,7 +31,56 @@
    "link_to": "Issue",
    "type": "DocType",
    "doc_view": "List"
+  },
+  {
+   "label": "Quality Inspections",
+   "link_to": "Quality Inspection",
+   "type": "DocType",
+   "doc_view": "List"
   }
  ],
- "content": "[{\"id\":\"fieldsales_quality-1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Complaints\",\"col\":4}},{\"id\":\"fieldsales_quality-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Support Issues\",\"col\":4}}]"
+ "content": "[{\"id\":\"fieldsales_quality-1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customer Complaints\",\"col\":4}},{\"id\":\"fieldsales_quality-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Support Issues\",\"col\":4}},{\"id\":\"fieldsales_quality-3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Quality Inspections\",\"col\":4}},{\"id\":\"fieldsales_quality-4\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Navigation</b></span>\",\"col\":12}},{\"id\":\"fieldsales_quality-5\",\"type\":\"card\",\"data\":{\"card_name\":\"Customer Quality\",\"col\":4}},{\"id\":\"fieldsales_quality-6\",\"type\":\"card\",\"data\":{\"card_name\":\"Batch Quality\",\"col\":4}}]",
+ "icon": "quality",
+ "links": [
+  {
+   "type": "Card Break",
+   "label": "Customer Quality",
+   "link_count": 2,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Customer Complaints",
+   "link_to": "Field Sales Complaint",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Support Issues",
+   "link_to": "Issue",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Batch Quality",
+   "link_count": 2,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Seed Batches",
+   "link_to": "Batch",
+   "link_type": "DocType",
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Quality Inspections",
+   "link_to": "Quality Inspection",
+   "link_type": "DocType",
+   "is_query_report": 0
+  }
+ ]
 }
