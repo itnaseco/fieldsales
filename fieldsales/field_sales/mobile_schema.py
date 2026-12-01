@@ -113,6 +113,10 @@ RECORDS = {
 		"Demo Farm", F("contact_name", True, "Host"), F("location", True, "Location or GPS pin"),
 		F("plot_label", True), ITEM, F("quantity", label="Plot area (m²)"), F("notes", True, "Objective"), PHOTO,
 	),
+	"cycle_observations": report(
+		"Demo Observation", F("demo_cycle", True), F("milestone", True),
+		F("location", label="Location or GPS pin"), F("notes", True, "Findings and next action"), PHOTO,
+	),
 	"demo_observations": report(
 		"Demo Observation", F("related_report", True, "Demo farm"), F("demo_cycle"),
 		F("milestone", True), F("location", label="Location or GPS pin"),

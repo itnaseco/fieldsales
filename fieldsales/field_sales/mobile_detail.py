@@ -93,7 +93,7 @@ class RecordDetails:
 			from fieldsales.field_sales.demo_planning import cycle_details
 
 			return {**cycle_details(doc), "plot_boundary": doc.boundary_snapshot,
-				"related": self.references("demo_observations", self.find_rows("demo_observations", {"demo_cycle": doc.name}))}
+				"related": self.references("cycle_observations", self.find_rows("cycle_observations", {"demo_cycle": doc.name}))}
 		if kind == "orders":
 			from fieldsales.field_sales.mobile_receipts import order_receipts
 

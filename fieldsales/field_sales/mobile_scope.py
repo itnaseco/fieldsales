@@ -64,7 +64,9 @@ def read_scope(record, scope, policy):
 		if not names:
 			return None, _("No stock warehouse has been granted to your account.")
 		return {"warehouse": ["in", names]}, None
-	if doctype in {EVENT, PLOT, CYCLE}:
+	if doctype == CYCLE:
+		return dict(scope, assigned_officer=frappe.session.user, status=["!=", "Cancelled"]), None
+	if doctype in {EVENT, PLOT}:
 		return dict(scope), None
 	if doctype in CAPTURES or doctype == REPORT:
 		filters = dict(scope, owner=frappe.session.user)
@@ -85,6 +87,8 @@ def customer_filters(scope, policy):
 
 
 def can_create(record, scope):
+	if record.doctype in (PLOT, CYCLE) or record.report_type == "Demo Farm":
+		return False
 	return (bool(record.fields or record.lines)
 		and frappe.has_permission(record.doctype, "create")
 		and (not record.employee or bool(own_employee(scope))))
@@ -120,7 +124,9 @@ def link_filters(target, key, scope, policy, context):
 		return {"disabled": 0, **({"is_sales_item": 1} if key == "item_code" else {})}
 	if target == "Batch":
 		return {"disabled": 0, "item": context.get("item") or ""}
-	if target in (EVENT, PLOT, CYCLE):
+	if target == CYCLE:
+		return dict(scope, assigned_officer=frappe.session.user, status=["!=", "Cancelled"])
+	if target in (EVENT, PLOT):
 		return dict(scope)
 	if target == RECIPE:
 		return {"company": scope.company, "approved": 1}

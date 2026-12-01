@@ -256,7 +256,8 @@
    "role": "System Manager",
    "read": 1,
    "write": 1,
-   "delete": 1
+   "delete": 1,
+   "create": 1
   },
   {
    "role": "System Manager",
@@ -310,7 +311,9 @@
   },
   {
    "role": "Field Sales Agronomy Reviewer",
-   "read": 1
+   "read": 1,
+   "create": 1,
+   "write": 1
   }
  ],
  "sort_field": "modified",

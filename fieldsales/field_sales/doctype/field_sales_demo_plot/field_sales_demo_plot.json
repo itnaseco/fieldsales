@@ -33,8 +33,7 @@
   {
    "fieldname": "boundary",
    "fieldtype": "Geolocation",
-   "label": "Plot Boundary",
-   "reqd": 1
+   "label": "Plot Boundary"
   },
   {
    "fieldname": "area_m2",
@@ -85,8 +84,7 @@
  "permissions": [
   {
    "role": "Field Sales Officer",
-   "read": 1,
-   "create": 1
+   "read": 1
   },
   {
    "role": "Field Sales Reviewer",
@@ -109,5 +107,6 @@
  "sort_order": "DESC",
  "autoname": "format:FSDP-{#####}",
  "naming_rule": "Expression",
- "title_field": "plot_name"
+ "title_field": "plot_name",
+ "track_changes": 1
 }

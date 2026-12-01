@@ -9,7 +9,8 @@ from frappe.model.document import Document
 from frappe.utils import add_days, flt, getdate, today
 
 from fieldsales.field_sales.activity_access import (
-	AGRONOMY, CYCLE, PLOT, RECIPE, require_owner, validate_parent,
+	AGRONOMY, CYCLE, PLOT, RECIPE, require_cycle_officer, require_demo_configuration,
+	validate_cycle_assignment, validate_parent,
 )
 from fieldsales.field_sales.mobile_schema import REPORT
 
@@ -19,16 +20,25 @@ PLAN_FIELDS = ("plot", "recipe", "planting_date", "planned_area_acres", "company
 
 
 class FieldSalesDemoPlot(Document):
+	def before_insert(self):
+		require_demo_configuration(self)
+
 	def validate(self):
-		validate_parent(self, REPORT, self.farm, demo_farm=True)
+		validate_parent(self, REPORT, self.farm, demo_farm=True,
+			check_read=not self.flags.fieldsales_boundary_capture)
 		prior = self.get_doc_before_save()
 		if prior and any(self.get(key) != prior.get(key) for key in ("farm", "company", "territory", "external_id")):
 			frappe.throw(_("The plot's farm, scope and reference are fixed."))
+		if not self.boundary:
+			if prior and prior.boundary:
+				frappe.throw(_("Replace the existing boundary with a verified polygon."))
+			self.area_m2 = self.area_acres = self.boundary_revision = 0
+			return
 		self.boundary, self.area_m2 = canonical_boundary(self.boundary)
 		self.area_acres = self.area_m2 / ACRE_M2
 		# Frappe Geolocation can save semantically identical JSON with different whitespace.
-		old_boundary = canonical_boundary(prior.boundary)[0] if prior else None
-		self.boundary_revision = (prior.boundary_revision or 1) + int(old_boundary != self.boundary) if prior else 1
+		old_boundary = canonical_boundary(prior.boundary)[0] if prior and prior.boundary else None
+		self.boundary_revision = (prior.boundary_revision or 0) + int(old_boundary != self.boundary) if prior else 1
 
 
 class FieldSalesDemoRecipe(Document):
@@ -65,8 +75,14 @@ class FieldSalesDemoRecipe(Document):
 
 
 class FieldSalesDemoCycle(Document):
+	def before_insert(self):
+		require_demo_configuration(self)
+
 	def validate(self):
 		prior = self.get_doc_before_save()
+		if not self.flags.fieldsales_progress:
+			require_demo_configuration(self)
+			validate_cycle_assignment(self)
 		if prior and prior.status != "Draft":
 			self._validate_approved(prior)
 			return
@@ -80,8 +96,11 @@ class FieldSalesDemoCycle(Document):
 		recipe.check_permission("read")
 		if recipe.company != self.company or not recipe.approved or getdate(recipe.effective_from) > getdate(self.planting_date):
 			frappe.throw(_("Select an approved demo recipe effective by the planting date for this company."))
-		area = flt(self.planned_area_acres) * ACRE_M2 if self.planned_area_acres else plot.area_m2
-		if not _positive(area) or area > plot.area_m2 + 0.01:
+		measured_area = flt(plot.area_m2)
+		area = flt(self.planned_area_acres) * ACRE_M2 if self.planned_area_acres else measured_area
+		if approving and not measured_area:
+			frappe.throw(_("Map the plot boundary before approving this demo cycle."))
+		if measured_area and (not _positive(area) or area > measured_area + 0.01):
 			frappe.throw(_("The planting area must fit within the measured plot."))
 		if approving:
 			if frappe.db.get_value(CYCLE, {"plot": plot.name, "status": ["in", ["Approved", "In Progress"]]},
@@ -89,7 +108,7 @@ class FieldSalesDemoCycle(Document):
 				frappe.throw(_("This plot already has an active demo cycle."))
 		elif self.status != "Draft":
 			frappe.throw(_("Save the draft before approving the cycle."))
-		self._snapshot(plot, recipe, area)
+		self._snapshot(plot, recipe, area if measured_area else 0)
 
 	def _snapshot(self, plot, recipe, area):
 		self.area_m2 = area
@@ -108,7 +127,7 @@ class FieldSalesDemoCycle(Document):
 			"stage_name": row.stage_name, "item": row.item, "uom": row.uom,
 			"rate_per_hectare": row.rate_per_hectare, "required_by": dates[row.stage_name],
 			"planned_qty": flt(row.rate_per_hectare * area / 10_000, 6),
-		} for row in recipe.inputs])
+		} for row in recipe.inputs] if area else [])
 
 	def _validate_approved(self, prior):
 		if any(self.get(key) != prior.get(key) for key in PLAN_FIELDS):
@@ -127,7 +146,7 @@ class FieldSalesDemoCycle(Document):
 
 def log_progress(name, scope, action, day=None, notes=None, batch=None, stage=None, expected_modified=None):
 	doc = frappe.get_doc(CYCLE, name, for_update=True)
-	require_owner(doc, scope)
+	require_cycle_officer(doc, scope)
 	if str(doc.modified) != expected_modified:
 		frappe.throw(_("The cycle changed. Refresh it before recording progress."))
 	if day:
@@ -193,8 +212,42 @@ def cycle_details(doc):
 			"notes": row.notes, "day_offset": row.day_offset} for row in doc.stages],
 		"planned_inputs": [{"stage": row.stage_name, "item": row.item, "quantity": row.planned_qty,
 			"uom": row.uom, "due": str(row.required_by)} for row in doc.inputs],
-		"can_record_progress": doc.owner == frappe.session.user,
+		"can_record_progress": doc.assigned_officer == frappe.session.user,
+		"demo_plot": plot_details(doc),
 	}
+
+
+def plot_details(cycle):
+	plot = validate_parent(cycle, PLOT, cycle.plot, check_read=False)
+	farm = validate_parent(cycle, REPORT, plot.farm, demo_farm=True, check_read=False)
+	return {
+		"plot": plot.name, "plot_name": plot.plot_name, "farm": farm.name,
+		"farm_name": farm.subject, "host": farm.contact_name, "location": farm.location,
+		"current_boundary": plot.boundary, "area_acres": plot.area_acres,
+		"revision": plot.boundary_revision or 0, "modified": str(plot.modified),
+		"approved_boundary": cycle.boundary_snapshot if cycle.status != "Draft" else None,
+		"approved_revision": cycle.boundary_revision if cycle.status != "Draft" else None,
+		"can_map": cycle.assigned_officer == frappe.session.user and cycle.status in ("Draft", "Approved", "In Progress"),
+	}
+
+
+def capture_plot_boundary(cycle_name, scope, expected_modified, boundary):
+	cycle = frappe.get_doc(CYCLE, cycle_name, for_update=True)
+	require_cycle_officer(cycle, scope)
+	if cycle.status not in ("Draft", "Approved", "In Progress"):
+		frappe.throw(_("This demo cycle is closed to plot mapping."))
+	plot = frappe.get_doc(PLOT, cycle.plot, for_update=True)
+	if (plot.company, plot.territory) != (scope.company, scope.territory):
+		frappe.throw(_("This plot is outside your Field Sales scope."), frappe.PermissionError)
+	measured = canonical_boundary(boundary)[0]
+	if plot.boundary and canonical_boundary(plot.boundary)[0] == measured:
+		return plot_details(cycle)
+	if str(plot.modified) != expected_modified:
+		frappe.throw(_("The plot changed. Refresh the cycle before updating its boundary."), frappe.TimestampMismatchError)
+	plot.boundary = measured
+	plot.flags.fieldsales_boundary_capture = True
+	plot.save(ignore_permissions=True)
+	return plot_details(cycle)
 
 
 def canonical_boundary(value):

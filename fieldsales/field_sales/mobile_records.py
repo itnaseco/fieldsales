@@ -6,7 +6,7 @@ from frappe import _
 from frappe.utils import nowdate
 
 from fieldsales.field_sales import capture
-from fieldsales.field_sales.activity_access import CYCLE, EVENT, PLOT, validate_parent
+from fieldsales.field_sales.activity_access import CYCLE, EVENT, PLOT, require_cycle_officer, validate_parent
 from fieldsales.field_sales.mobile_fields import prepare_values
 from fieldsales.field_sales.mobile_images import decode_photo
 from fieldsales.field_sales.mobile_native import build_document
@@ -139,11 +139,13 @@ def _validate_report(kind, values, scope):
 			frappe.throw(_("You already recorded your participation in this event."))
 		values["event_type"] = event.event_type
 		values["location"] = event.venue
-	if kind == "demo_observations" and values.get("demo_cycle"):
-		cycle = validate_parent(frappe._dict(scope), CYCLE, values["demo_cycle"])
-		if (frappe.db.get_value(PLOT, cycle.plot, "farm") != values["related_report"]
-			or cycle.status not in ("Approved", "In Progress", "Closed")):
-			frappe.throw(_("Choose a valid demo cycle for this farm."))
+	if kind in ("demo_observations", "cycle_observations") and values.get("demo_cycle"):
+		cycle = frappe.get_doc(CYCLE, values["demo_cycle"], for_update=True)
+		require_cycle_officer(cycle, scope)
+		farm = frappe.db.get_value(PLOT, cycle.plot, "farm")
+		if values.get("related_report", farm) != farm or cycle.status not in ("Approved", "In Progress"):
+			frappe.throw(_("Choose an active demo cycle for this farm."))
+		values["related_report"] = farm
 		milestone = next((row.stage_name for row in cycle.stages
 			if row.stage_name.casefold() == values["milestone"].casefold()), None)
 		if not milestone:

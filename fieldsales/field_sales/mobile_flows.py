@@ -28,18 +28,10 @@ def record_flows(details, kind, doc, customer_context):
 		flows.action("returns", values)
 	elif kind == "field_events":
 		flows.action("event_participations", {"field_event": doc.name})
-	elif kind == "demo_farms" and doc.get("review_status") != "Rejected":
-		flows.action("demo_plots", {"farm": doc.name})
-		flows.action("demo_observations", {"related_report": doc.name})
-	elif kind == "demo_plots":
-		flows.action("demo_cycles", {"plot": doc.name})
-	elif kind == "demo_cycles" and doc.get("status") in ("Approved", "In Progress", "Closed"):
-		import frappe
-
-		farm = frappe.db.get_value("Field Sales Demo Plot", doc.plot, "farm")
+	elif kind == "demo_cycles" and doc.get("status") in ("Approved", "In Progress"):
 		active = next((row for row in doc.stages if not row.completed_on), None)
 		stage = active or (doc.stages[-1] if doc.stages else None)
-		flows.action("demo_observations", {"related_report": farm, "demo_cycle": doc.name,
+		flows.action("cycle_observations", {"demo_cycle": doc.name,
 			"milestone": stage.stage_name if stage else None})
 	elif kind == "stock":
 		values = {"warehouse": doc.warehouse, "item": doc.item_code, "uom": doc.get("stock_uom")}
