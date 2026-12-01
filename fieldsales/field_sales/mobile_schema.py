@@ -45,6 +45,23 @@ def report(report_type, *fields):
 
 
 RECORDS = {
+	"field_events": Record("Field Sales Event", "subject", (
+		F("subject", True), F("event_type", True), F("starts_on", True), F("ends_on"),
+		F("venue", True), F("organizer"), F("topic"), F("trainer"), F("audience"),
+		F("attendee_count"), F("follow_up_due"), F("follow_up"), F("notes"),
+		F("campaign"), F("demo_cycle"),
+	), "status"),
+	"event_participations": report(
+		"Event Participation", F("field_event", True), F("customer", label="Customer or dealer"),
+		F("notes", True, "Activities and follow-up"), PHOTO,
+	),
+	"demo_plots": Record("Field Sales Demo Plot", "plot_name", (
+		F("plot_name", True), F("farm", True), F("boundary", True, kind="boundary"),
+	)),
+	"demo_cycles": Record("Field Sales Demo Cycle", "cycle_name", (
+		F("cycle_name", True), F("plot", True), F("recipe", True),
+		F("planting_date", True), F("planned_area_acres"),
+	), "status"),
 	"customers": Record("Customer", "customer_name", (
 		F("customer_name", True), F("customer_type", True), F("customer_group", True),
 		F("territory", True),
@@ -97,7 +114,7 @@ RECORDS = {
 		F("plot_label", True), ITEM, F("quantity", label="Plot area (m²)"), F("notes", True, "Objective"), PHOTO,
 	),
 	"demo_observations": report(
-		"Demo Observation", F("related_report", True, "Demo farm"),
+		"Demo Observation", F("related_report", True, "Demo farm"), F("demo_cycle"),
 		F("milestone", True), F("location", label="Location or GPS pin"),
 		F("notes", True, "Findings and next action"), PHOTO,
 	),

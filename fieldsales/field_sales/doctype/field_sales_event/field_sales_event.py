@@ -1,0 +1,1 @@
+from fieldsales.field_sales.mobile_event_files import FieldSalesEvent

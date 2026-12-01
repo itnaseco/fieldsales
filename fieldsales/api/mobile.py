@@ -2,6 +2,10 @@ import frappe
 from frappe import _
 
 from fieldsales.field_sales.access import require_officer
+from fieldsales.field_sales.demo_planning import log_progress
+from fieldsales.field_sales.mobile_event_files import (
+	TRAINING_TYPES, attendance_required, event_file_content, finish_event, upload_event_file,
+)
 from fieldsales.field_sales.mobile_detail import RecordDetails
 from fieldsales.field_sales.mobile_fields import describe_form, lookup
 from fieldsales.field_sales.mobile_outlets import set_preferred_outlet, update_outlet_gps
@@ -48,7 +52,11 @@ def form(kind: str):
 	scope, policy = require_officer()
 	record = record_type(kind)
 	_require_create(record, scope)
-	return describe_form(record, scope, policy)
+	return {
+		**describe_form(record, scope, policy),
+		**({"attendance_required_for": sorted(kind for kind in TRAINING_TYPES if attendance_required(kind))}
+			if kind == "field_events" else {}),
+	}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -94,3 +102,32 @@ def _current_scope(company, territory, access_policy):
 def _require_create(record, scope):
 	if not can_create(record, scope):
 		frappe.throw(_("Your account does not have permission to create this record."), frappe.PermissionError)
+
+
+
+@frappe.whitelist(methods=["POST"])
+def upload_field_event_file(event: str, upload_id: str, display_name: str, category: str,
+	data: str, company: str, territory: str, access_policy: str):
+	scope, _policy = _current_scope(company, territory, access_policy)
+	return upload_event_file(event, scope, upload_id, display_name, category, data)
+
+
+@frappe.whitelist(methods=["POST"])
+def submit_field_event(event: str, upload_ids: list, company: str, territory: str, access_policy: str):
+	scope, _policy = _current_scope(company, territory, access_policy)
+	return finish_event(event, scope, upload_ids)
+
+
+@frappe.whitelist(methods=["GET"])
+def field_event_file(event: str, name: str):
+	scope, _policy = require_officer()
+	frappe.local.response_headers["Cache-Control"] = "private, no-store"
+	return event_file_content(event, name, scope)
+
+
+@frappe.whitelist(methods=["POST"])
+def demo_progress(cycle: str, action: str, expected_modified: str, company: str, territory: str,
+	access_policy: str, day: str | None = None, notes: str | None = None, batch: str | None = None,
+	stage: str | None = None):
+	scope, _policy = _current_scope(company, territory, access_policy)
+	return log_progress(cycle, scope, action, day, notes, batch, stage, expected_modified)

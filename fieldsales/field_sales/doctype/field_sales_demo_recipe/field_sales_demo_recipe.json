@@ -1,0 +1,119 @@
+{
+ "doctype": "DocType",
+ "name": "Field Sales Demo Recipe",
+ "module": "Field Sales",
+ "engine": "InnoDB",
+ "field_order": [
+  "recipe_name",
+  "crop",
+  "variety",
+  "source_recipe",
+  "recipe_version",
+  "effective_from",
+  "approved",
+  "seed_item",
+  "stages",
+  "inputs",
+  "company"
+ ],
+ "fields": [
+  {
+   "fieldname": "recipe_name",
+   "fieldtype": "Data",
+   "label": "Recipe Name",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "crop",
+   "fieldtype": "Data",
+   "label": "Crop",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "variety",
+   "fieldtype": "Data",
+   "label": "Variety",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "source_recipe",
+   "fieldtype": "Data",
+   "label": "Source FieldOps Recipe and Revision"
+  },
+  {
+   "fieldname": "recipe_version",
+   "fieldtype": "Data",
+   "label": "Version",
+   "reqd": 1
+  },
+  {
+   "fieldname": "effective_from",
+   "fieldtype": "Date",
+   "label": "Effective From",
+   "reqd": 1
+  },
+  {
+   "fieldname": "approved",
+   "fieldtype": "Check",
+   "label": "Approved for Planning"
+  },
+  {
+   "fieldname": "seed_item",
+   "fieldtype": "Link",
+   "label": "Certified Seed Item",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "stages",
+   "fieldtype": "Table",
+   "label": "Stage Schedule",
+   "options": "Field Sales Demo Stage",
+   "reqd": 1
+  },
+  {
+   "fieldname": "inputs",
+   "fieldtype": "Table",
+   "label": "Inputs per Hectare",
+   "options": "Field Sales Demo Input",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "Field Sales Officer",
+   "read": 1
+  },
+  {
+   "role": "Field Sales Reviewer",
+   "read": 1
+  },
+  {
+   "role": "Field Sales Agronomy Reviewer",
+   "read": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "create": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "format:FSDR-{#####}",
+ "naming_rule": "Expression",
+ "title_field": "recipe_name"
+}

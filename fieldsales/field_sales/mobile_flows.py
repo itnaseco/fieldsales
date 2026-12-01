@@ -26,9 +26,21 @@ def record_flows(details, kind, doc, customer_context):
 	elif kind == "deliveries" and customer and doc.get("delivery_note"):
 		values = {**outlet_values, **_present(doc, ("delivery_note", "item", "batch", "uom"))}
 		flows.action("returns", values)
-	elif kind == "demo_farms":
-		if doc.get("review_status") != "Rejected":
-			flows.action("demo_observations", {"related_report": doc.name})
+	elif kind == "field_events":
+		flows.action("event_participations", {"field_event": doc.name})
+	elif kind == "demo_farms" and doc.get("review_status") != "Rejected":
+		flows.action("demo_plots", {"farm": doc.name})
+		flows.action("demo_observations", {"related_report": doc.name})
+	elif kind == "demo_plots":
+		flows.action("demo_cycles", {"plot": doc.name})
+	elif kind == "demo_cycles" and doc.get("status") in ("Approved", "In Progress", "Closed"):
+		import frappe
+
+		farm = frappe.db.get_value("Field Sales Demo Plot", doc.plot, "farm")
+		active = next((row for row in doc.stages if not row.completed_on), None)
+		stage = active or (doc.stages[-1] if doc.stages else None)
+		flows.action("demo_observations", {"related_report": farm, "demo_cycle": doc.name,
+			"milestone": stage.stage_name if stage else None})
 	elif kind == "stock":
 		values = {"warehouse": doc.warehouse, "item": doc.item_code, "uom": doc.get("stock_uom")}
 		flows.action("stock_counts", values)

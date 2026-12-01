@@ -27,6 +27,8 @@
   "reference",
   "payment_method",
   "fulfillment_route",
+  "field_event",
+  "demo_cycle",
   "event_type",
   "location",
   "contact_name",
@@ -170,7 +172,7 @@
    "fieldname": "event_type",
    "fieldtype": "Select",
    "label": "Event type",
-   "options": "Trade Show\nField Day\nDealer Event\nOther"
+   "options": "Trade Show\nField Day\nDealer Event\nOther\nFarmer Training\nDealer Training\nExhibition"
   },
   {
    "fieldname": "location",
@@ -195,9 +197,8 @@
   },
   {
    "fieldname": "milestone",
-   "fieldtype": "Select",
-   "label": "Milestone",
-   "options": "Planting\nEstablishment\nMonitoring\nField Day\nClosure"
+   "fieldtype": "Data",
+   "label": "Milestone"
   },
   {
    "fieldname": "notes",
@@ -224,6 +225,18 @@
    "fieldtype": "Small Text",
    "label": "Review notes",
    "permlevel": 1
+  },
+  {
+   "fieldname": "field_event",
+   "fieldtype": "Link",
+   "label": "Field Event",
+   "options": "Field Sales Event"
+  },
+  {
+   "fieldname": "demo_cycle",
+   "fieldtype": "Link",
+   "label": "Demo Cycle",
+   "options": "Field Sales Demo Cycle"
   }
  ],
  "permissions": [
@@ -294,6 +307,10 @@
    "permlevel": 1,
    "read": 1,
    "write": 1
+  },
+  {
+   "role": "Field Sales Agronomy Reviewer",
+   "read": 1
   }
  ],
  "sort_field": "modified",

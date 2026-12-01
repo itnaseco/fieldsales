@@ -4,6 +4,7 @@ from fieldsales.field_sales.access import OFFICER, REVIEWER, _pilot_scope, get_a
 
 
 REVIEW_TYPES = {
+	"Field Sales Agronomy Reviewer": {"Demo Farm", "Demo Observation"},
 	REVIEWER: {"Event Participation", "Demo Farm", "Demo Observation"},
 	"Accounts Manager": {"Bank Payment Evidence", "Collection"},
 	"Stock Manager": {"Stock Handover", "Stock Count", "Delivery Proof", "Return or Discrepancy"},
@@ -22,7 +23,8 @@ def report_permission(doc, user=None, ptype=None):
 			return True
 	if ptype not in (None, "read", "select", "write"):
 		return False
-	types = _review_types(roles)
+	review_roles = roles - {"Field Sales Agronomy Reviewer"} if ptype == "write" else roles
+	types = _review_types(review_roles)
 	scope = get_assignment(user) if types else None
 	return bool(scope and doc.company == scope.company and doc.territory == scope.territory
 		and doc.report_type in types)

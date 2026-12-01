@@ -26,6 +26,9 @@
   },
   {
    "role": "Stock Manager"
+  },
+  {
+   "role": "Field Sales Agronomy Reviewer"
   }
  ],
  "shortcuts": [
@@ -42,19 +45,29 @@
    "doc_view": "List"
   },
   {
-   "label": "Trade Shows & Events",
-   "link_to": "Field Sales Report",
+   "label": "Field Events & Training",
+   "link_to": "Field Sales Event",
    "type": "DocType",
-   "doc_view": "List",
-   "stats_filter": "[[\"Field Sales Report\",\"report_type\",\"=\",\"Event Participation\"]]",
-   "format": "{}"
+   "doc_view": "List"
+  },
+  {
+   "label": "Demo Plots",
+   "link_to": "Field Sales Demo Plot",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Demo Cycles",
+   "link_to": "Field Sales Demo Cycle",
+   "type": "DocType",
+   "doc_view": "List"
   },
   {
    "label": "Demo Farms",
    "link_to": "Field Sales Report",
    "type": "DocType",
    "doc_view": "List",
-   "stats_filter": "[[\"Field Sales Report\",\"report_type\",\"=\",\"Demo Farm\"]]",
+   "stats_filter": "[[\"Field Sales Report\", \"report_type\", \"=\", \"Demo Farm\"]]",
    "format": "{}"
   },
   {
@@ -62,11 +75,19 @@
    "link_to": "Field Sales Report",
    "type": "DocType",
    "doc_view": "List",
-   "stats_filter": "[[\"Field Sales Report\",\"report_type\",\"=\",\"Demo Observation\"]]",
+   "stats_filter": "[[\"Field Sales Report\", \"report_type\", \"=\", \"Demo Observation\"]]",
+   "format": "{}"
+  },
+  {
+   "label": "Event Participation",
+   "link_to": "Field Sales Report",
+   "type": "DocType",
+   "doc_view": "List",
+   "stats_filter": "[[\"Field Sales Report\", \"report_type\", \"=\", \"Event Participation\"]]",
    "format": "{}"
   }
  ],
- "content": "[{\"id\":\"fieldsales_operations-1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customer Visits\",\"col\":6}},{\"id\":\"fieldsales_operations-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Field Reports\",\"col\":6}},{\"id\":\"fieldsales_operations-3\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Field Marketing</b></span>\",\"col\":12}},{\"id\":\"fieldsales_operations-4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Trade Shows & Events\",\"col\":4}},{\"id\":\"fieldsales_operations-5\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Demo Farms\",\"col\":4}},{\"id\":\"fieldsales_operations-6\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Demo Farm Observations\",\"col\":4}},{\"id\":\"fieldsales_operations-7\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Navigation</b></span>\",\"col\":12}},{\"id\":\"fieldsales_operations-8\",\"type\":\"card\",\"data\":{\"card_name\":\"Field Records\",\"col\":4}}]",
+ "content": "[{\"id\":\"fieldsales_operations-1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customer Visits\",\"col\":6}},{\"id\":\"fieldsales_operations-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Field Reports\",\"col\":6}},{\"id\":\"fieldsales_operations-3\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Field Marketing</b></span>\",\"col\":12}},{\"id\":\"field-sales-event\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Field Events & Training\",\"col\":4}},{\"id\":\"field-sales-demo-plot\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Demo Plots\",\"col\":4}},{\"id\":\"field-sales-demo-cycle\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Demo Cycles\",\"col\":4}},{\"id\":\"farms\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Demo Farms\",\"col\":4}},{\"id\":\"observations\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Demo Farm Observations\",\"col\":4}},{\"id\":\"participations\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Event Participation\",\"col\":4}},{\"id\":\"fieldsales_operations-7\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Navigation</b></span>\",\"col\":12}},{\"id\":\"fieldsales_operations-8\",\"type\":\"card\",\"data\":{\"card_name\":\"Field Records\",\"col\":4}},{\"id\":\"events-&-training\",\"type\":\"card\",\"data\":{\"card_name\":\"Events & Training\",\"col\":4}},{\"id\":\"demo-planning\",\"type\":\"card\",\"data\":{\"card_name\":\"Demo Planning\",\"col\":4}}]",
  "icon": "map",
  "links": [
   {
@@ -95,6 +116,48 @@
    "link_to": "Field Sales Report",
    "link_type": "DocType",
    "is_query_report": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Events & Training",
+   "link_count": 2,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Field Events & Training",
+   "link_to": "Field Sales Event",
+   "link_type": "DocType"
+  },
+  {
+   "type": "Link",
+   "label": "Event Evidence",
+   "link_to": "Field Sales Event Evidence",
+   "link_type": "DocType"
+  },
+  {
+   "type": "Card Break",
+   "label": "Demo Planning",
+   "link_count": 3,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Demo Plots",
+   "link_to": "Field Sales Demo Plot",
+   "link_type": "DocType"
+  },
+  {
+   "type": "Link",
+   "label": "Demo Cycles",
+   "link_to": "Field Sales Demo Cycle",
+   "link_type": "DocType"
+  },
+  {
+   "type": "Link",
+   "label": "Demo Recipes",
+   "link_to": "Field Sales Demo Recipe",
+   "link_type": "DocType"
   }
  ]
 }

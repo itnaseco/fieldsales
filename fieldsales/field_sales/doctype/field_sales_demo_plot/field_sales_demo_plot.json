@@ -1,0 +1,113 @@
+{
+ "doctype": "DocType",
+ "name": "Field Sales Demo Plot",
+ "module": "Field Sales",
+ "engine": "InnoDB",
+ "field_order": [
+  "plot_name",
+  "farm",
+  "boundary",
+  "area_m2",
+  "area_acres",
+  "boundary_revision",
+  "external_id",
+  "company",
+  "territory"
+ ],
+ "fields": [
+  {
+   "fieldname": "plot_name",
+   "fieldtype": "Data",
+   "label": "Plot Name",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "farm",
+   "fieldtype": "Link",
+   "label": "Demo Farm",
+   "options": "Field Sales Report",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "boundary",
+   "fieldtype": "Geolocation",
+   "label": "Plot Boundary",
+   "reqd": 1
+  },
+  {
+   "fieldname": "area_m2",
+   "fieldtype": "Float",
+   "label": "Measured Area (m²)",
+   "read_only": 1,
+   "precision": "3"
+  },
+  {
+   "fieldname": "area_acres",
+   "fieldtype": "Float",
+   "label": "Measured Area (acres)",
+   "read_only": 1,
+   "precision": "4",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "boundary_revision",
+   "fieldtype": "Int",
+   "label": "Boundary Revision",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "external_id",
+   "fieldtype": "Data",
+   "label": "External ID",
+   "unique": 1,
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "territory",
+   "fieldtype": "Link",
+   "label": "Territory",
+   "options": "Territory",
+   "reqd": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "Field Sales Officer",
+   "read": 1,
+   "create": 1
+  },
+  {
+   "role": "Field Sales Reviewer",
+   "read": 1
+  },
+  {
+   "role": "Field Sales Agronomy Reviewer",
+   "read": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "create": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "format:FSDP-{#####}",
+ "naming_rule": "Expression",
+ "title_field": "plot_name"
+}

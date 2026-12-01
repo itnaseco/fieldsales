@@ -15,6 +15,9 @@ CUSTOMER_GROUPS = ("orders", "outlets", "contacts", "visits", "complaints", "col
 
 
 FIELDS = {
+	"field_events": ("follow_up_owner",),
+	"demo_plots": ("area_acres", "area_m2", "boundary_revision"),
+	"demo_cycles": ("seed_item", "seed_batch", "planted_on", "area_m2", "recipe_version", "outcome"),
 	"bank_evidence": ("customer", "sales_order", "amount", "currency", "reference", "activity_date"),
 	"customers": ("customer_primary_contact",),
 	"outlets": ("email_id",),
@@ -75,6 +78,22 @@ class RecordDetails:
 				"related_groups": [group for group in groups if group["count"]],
 				"related": [row for group in groups for row in group["rows"]],
 			}
+		if kind == "field_events":
+			from fieldsales.field_sales.mobile_event_files import event_files
+
+			return {"event_files": event_files(doc), "can_attach_event_file": doc.owner == frappe.session.user,
+				"related": self.references("event_participations", self.find_rows("event_participations", {"field_event": doc.name}))}
+		if kind in ("demo_farms", "demo_plots"):
+			target, field = ("demo_plots", "farm") if kind == "demo_farms" else ("demo_cycles", "plot")
+			result = {"related": self.references(target, self.find_rows(target, {field: doc.name}))}
+			if kind == "demo_plots":
+				result["plot_boundary"] = doc.boundary
+			return result
+		if kind == "demo_cycles":
+			from fieldsales.field_sales.demo_planning import cycle_details
+
+			return {**cycle_details(doc), "plot_boundary": doc.boundary_snapshot,
+				"related": self.references("demo_observations", self.find_rows("demo_observations", {"demo_cycle": doc.name}))}
 		if kind == "orders":
 			from fieldsales.field_sales.mobile_receipts import order_receipts
 
@@ -225,7 +244,7 @@ def _dial_number(value):
 
 
 def _fields(kind, record, doc):
-	specs = {spec.key: spec.label for spec in record.fields if spec.key != ATTACHMENT}
+	specs = {spec.key: spec.label for spec in record.fields if spec.key != ATTACHMENT and spec.kind != "boundary"}
 	if kind == "outlets":
 		specs["is_shipping_address"] = "Default outlet"
 	if kind == "orders":

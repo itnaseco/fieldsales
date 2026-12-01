@@ -1,0 +1,178 @@
+{
+ "doctype": "DocType",
+ "name": "Field Sales Event",
+ "module": "Field Sales",
+ "engine": "InnoDB",
+ "field_order": [
+  "subject",
+  "event_type",
+  "starts_on",
+  "ends_on",
+  "venue",
+  "organizer",
+  "topic",
+  "trainer",
+  "audience",
+  "attendee_count",
+  "follow_up_owner",
+  "follow_up_due",
+  "follow_up",
+  "notes",
+  "campaign",
+  "demo_cycle",
+  "status",
+  "external_id",
+  "company",
+  "territory"
+ ],
+ "fields": [
+  {
+   "fieldname": "subject",
+   "fieldtype": "Data",
+   "label": "Event Name",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "event_type",
+   "fieldtype": "Select",
+   "label": "Event Type",
+   "options": "Farmer Training\nDealer Training\nField Day\nTrade Show\nExhibition\nOther",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "starts_on",
+   "fieldtype": "Date",
+   "label": "Start Date",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ends_on",
+   "fieldtype": "Date",
+   "label": "End Date"
+  },
+  {
+   "fieldname": "venue",
+   "fieldtype": "Data",
+   "label": "Venue",
+   "reqd": 1
+  },
+  {
+   "fieldname": "organizer",
+   "fieldtype": "Data",
+   "label": "Organizer"
+  },
+  {
+   "fieldname": "topic",
+   "fieldtype": "Data",
+   "label": "Topic"
+  },
+  {
+   "fieldname": "trainer",
+   "fieldtype": "Data",
+   "label": "Trainer"
+  },
+  {
+   "fieldname": "audience",
+   "fieldtype": "Data",
+   "label": "Audience"
+  },
+  {
+   "fieldname": "attendee_count",
+   "fieldtype": "Int",
+   "label": "Attendee Count"
+  },
+  {
+   "fieldname": "follow_up_owner",
+   "fieldtype": "Link",
+   "label": "Follow-up Owner",
+   "options": "User"
+  },
+  {
+   "fieldname": "follow_up_due",
+   "fieldtype": "Date",
+   "label": "Follow-up Due"
+  },
+  {
+   "fieldname": "follow_up",
+   "fieldtype": "Small Text",
+   "label": "Follow-up Actions"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes and Outcomes"
+  },
+  {
+   "fieldname": "campaign",
+   "fieldtype": "Link",
+   "label": "Campaign",
+   "options": "Campaign"
+  },
+  {
+   "fieldname": "demo_cycle",
+   "fieldtype": "Link",
+   "label": "Demo Cycle",
+   "options": "Field Sales Demo Cycle"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Evidence Status",
+   "options": "Pending Evidence\nSubmitted",
+   "default": "Pending Evidence",
+   "read_only": 1,
+   "in_list_view": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "external_id",
+   "fieldtype": "Data",
+   "label": "External ID",
+   "unique": 1,
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "territory",
+   "fieldtype": "Link",
+   "label": "Territory",
+   "options": "Territory",
+   "reqd": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "Field Sales Officer",
+   "read": 1,
+   "create": 1
+  },
+  {
+   "role": "Field Sales Reviewer",
+   "read": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "create": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "format:FSE-{#####}",
+ "naming_rule": "Expression",
+ "title_field": "subject"
+}

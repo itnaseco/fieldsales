@@ -1,0 +1,50 @@
+{
+ "doctype": "DocType",
+ "name": "Field Sales Demo Stage",
+ "module": "Field Sales",
+ "engine": "InnoDB",
+ "field_order": [
+  "stage_name",
+  "day_offset",
+  "due_on",
+  "completed_on",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "stage_name",
+   "fieldtype": "Data",
+   "label": "Stage",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "day_offset",
+   "fieldtype": "Int",
+   "label": "Days from Planting",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "due_on",
+   "fieldtype": "Date",
+   "label": "Due Date",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "completed_on",
+   "fieldtype": "Date",
+   "label": "Completed On",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Progress Notes"
+  }
+ ],
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "istable": 1,
+ "editable_grid": 1
+}

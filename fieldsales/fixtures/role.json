@@ -19,5 +19,12 @@
   "role_name": "Field Sales Quality Reviewer",
   "desk_access": 1,
   "disabled": 0
+ },
+ {
+  "doctype": "Role",
+  "name": "Field Sales Agronomy Reviewer",
+  "role_name": "Field Sales Agronomy Reviewer",
+  "desk_access": 1,
+  "disabled": 0
  }
 ]

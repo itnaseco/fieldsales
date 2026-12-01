@@ -2,6 +2,7 @@ import frappe
 from frappe import _
 
 from fieldsales.field_sales.access import PILOT
+from fieldsales.field_sales.activity_access import EVENT, PLOT, RECIPE, CYCLE
 from fieldsales.field_sales.customers import check_customer
 from fieldsales.field_sales.mobile_schema import RECORDS, REPORT
 
@@ -63,6 +64,8 @@ def read_scope(record, scope, policy):
 		if not names:
 			return None, _("No stock warehouse has been granted to your account.")
 		return {"warehouse": ["in", names]}, None
+	if doctype in {EVENT, PLOT, CYCLE}:
+		return dict(scope), None
 	if doctype in CAPTURES or doctype == REPORT:
 		filters = dict(scope, owner=frappe.session.user)
 		if record.report_type:
@@ -117,6 +120,12 @@ def link_filters(target, key, scope, policy, context):
 		return {"disabled": 0, **({"is_sales_item": 1} if key == "item_code" else {})}
 	if target == "Batch":
 		return {"disabled": 0, "item": context.get("item") or ""}
+	if target in (EVENT, PLOT, CYCLE):
+		return dict(scope)
+	if target == RECIPE:
+		return {"company": scope.company, "approved": 1}
+	if target == "Campaign":
+		return {}
 	if target == REPORT:
 		return dict(scope, owner=frappe.session.user, report_type="Demo Farm",
 			review_status=["!=", "Rejected"])

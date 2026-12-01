@@ -6,6 +6,7 @@ from frappe import _
 from frappe.utils import nowdate
 
 from fieldsales.field_sales import capture
+from fieldsales.field_sales.activity_access import CYCLE, EVENT, PLOT, validate_parent
 from fieldsales.field_sales.mobile_fields import prepare_values
 from fieldsales.field_sales.mobile_images import decode_photo
 from fieldsales.field_sales.mobile_native import build_document
@@ -104,11 +105,15 @@ def create_record(kind, record, scope, policy, mutation_id, payload):
 	values = prepare_values(record, payload, scope, policy)
 	photo = decode_photo(values.pop(ATTACHMENT)) if ATTACHMENT in values else None
 	if record.doctype == REPORT:
-		_validate_report(kind, values)
+		_validate_report(kind, values, scope)
 		doc = frappe.get_doc({
 			"doctype": REPORT, "external_id": mutation_id, **scope, "report_type": record.report_type, **values,
 		})
 		doc.flags.fieldsales_mobile_report = True
+	elif record.doctype in {EVENT, PLOT, CYCLE}:
+		if record.doctype == EVENT and values.get("follow_up_due"):
+			values["follow_up_owner"] = actor
+		doc = frappe.get_doc({"doctype": record.doctype, **scope, **values, "external_id": mutation_id})
 	else:
 		doc = build_document(record, values, scope)
 	doc.insert()
@@ -124,7 +129,26 @@ def create_record(kind, record, scope, policy, mutation_id, payload):
 	return record_summary(record, doc)
 
 
-def _validate_report(kind, values):
+def _validate_report(kind, values, scope):
+	if kind == "event_participations":
+		event = validate_parent(frappe._dict(scope), EVENT, values["field_event"])
+		frappe.db.get_value(EVENT, event.name, "name", for_update=True)
+		if frappe.db.exists(REPORT, {
+			"field_event": event.name, "owner": frappe.session.user, "report_type": "Event Participation",
+		}):
+			frappe.throw(_("You already recorded your participation in this event."))
+		values["event_type"] = event.event_type
+		values["location"] = event.venue
+	if kind == "demo_observations" and values.get("demo_cycle"):
+		cycle = validate_parent(frappe._dict(scope), CYCLE, values["demo_cycle"])
+		if (frappe.db.get_value(PLOT, cycle.plot, "farm") != values["related_report"]
+			or cycle.status not in ("Approved", "In Progress", "Closed")):
+			frappe.throw(_("Choose a valid demo cycle for this farm."))
+		milestone = next((row.stage_name for row in cycle.stages
+			if row.stage_name.casefold() == values["milestone"].casefold()), None)
+		if not milestone:
+			frappe.throw(_("Use the name of a stage in this demo cycle."))
+		values["milestone"] = milestone
 	if kind == "deliveries":
 		order = values["sales_order"]
 		if not frappe.db.exists("Sales Order Item", {"parent": order, "item_code": values["item"]}):

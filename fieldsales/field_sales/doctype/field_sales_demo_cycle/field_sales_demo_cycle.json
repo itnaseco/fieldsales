@@ -1,0 +1,188 @@
+{
+ "doctype": "DocType",
+ "name": "Field Sales Demo Cycle",
+ "module": "Field Sales",
+ "engine": "InnoDB",
+ "field_order": [
+  "cycle_name",
+  "plot",
+  "recipe",
+  "seed_item",
+  "seed_batch",
+  "planting_date",
+  "planted_on",
+  "planned_area_acres",
+  "area_m2",
+  "boundary_revision",
+  "boundary_snapshot",
+  "recipe_version",
+  "stages",
+  "inputs",
+  "status",
+  "outcome",
+  "external_id",
+  "company",
+  "territory"
+ ],
+ "fields": [
+  {
+   "fieldname": "cycle_name",
+   "fieldtype": "Data",
+   "label": "Cycle Name",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "plot",
+   "fieldtype": "Link",
+   "label": "Demo Plot",
+   "options": "Field Sales Demo Plot",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "recipe",
+   "fieldtype": "Link",
+   "label": "Demo Recipe",
+   "options": "Field Sales Demo Recipe",
+   "reqd": 1
+  },
+  {
+   "fieldname": "seed_item",
+   "fieldtype": "Link",
+   "label": "Certified Seed Item",
+   "options": "Item",
+   "read_only": 1
+  },
+  {
+   "fieldname": "seed_batch",
+   "fieldtype": "Link",
+   "label": "Seed Batch",
+   "options": "Batch",
+   "read_only": 1
+  },
+  {
+   "fieldname": "planting_date",
+   "fieldtype": "Date",
+   "label": "Planned Planting",
+   "reqd": 1
+  },
+  {
+   "fieldname": "planted_on",
+   "fieldtype": "Date",
+   "label": "Actual Planting",
+   "read_only": 1
+  },
+  {
+   "fieldname": "planned_area_acres",
+   "fieldtype": "Float",
+   "label": "Planted Area (acres)",
+   "precision": "4",
+   "description": "Leave blank to plan for the full measured plot."
+  },
+  {
+   "fieldname": "area_m2",
+   "fieldtype": "Float",
+   "label": "Planning Area (m²)",
+   "read_only": 1,
+   "precision": "3"
+  },
+  {
+   "fieldname": "boundary_revision",
+   "fieldtype": "Int",
+   "label": "Plot Boundary Revision",
+   "read_only": 1
+  },
+  {
+   "fieldname": "boundary_snapshot",
+   "fieldtype": "Geolocation",
+   "label": "Approved Boundary",
+   "read_only": 1
+  },
+  {
+   "fieldname": "recipe_version",
+   "fieldtype": "Data",
+   "label": "Recipe Version",
+   "read_only": 1
+  },
+  {
+   "fieldname": "stages",
+   "fieldtype": "Table",
+   "label": "Stages",
+   "options": "Field Sales Demo Stage",
+   "read_only": 1
+  },
+  {
+   "fieldname": "inputs",
+   "fieldtype": "Table",
+   "label": "Planned Inputs",
+   "options": "Field Sales Demo Input",
+   "read_only": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nApproved\nIn Progress\nClosed\nCancelled",
+   "default": "Draft",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "outcome",
+   "fieldtype": "Small Text",
+   "label": "Grain Harvest and Outcome",
+   "read_only": 1
+  },
+  {
+   "fieldname": "external_id",
+   "fieldtype": "Data",
+   "label": "External ID",
+   "unique": 1,
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "territory",
+   "fieldtype": "Link",
+   "label": "Territory",
+   "options": "Territory",
+   "reqd": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "Field Sales Officer",
+   "read": 1,
+   "create": 1
+  },
+  {
+   "role": "Field Sales Reviewer",
+   "read": 1
+  },
+  {
+   "role": "Field Sales Agronomy Reviewer",
+   "read": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "create": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "format:FSDC-{#####}",
+ "naming_rule": "Expression",
+ "title_field": "cycle_name"
+}

@@ -282,11 +282,16 @@ add_to_apps_screen = [
 fixtures = [
 	{"dt": "Custom Field", "filters": [["name", "=", "Address-custom_fieldsales_outlet_location"]]},
 	{"dt": "Role", "filters": [["name", "in", [
-		"Field Sales Officer", "Field Sales Reviewer", "Field Sales Quality Reviewer",
+		"Field Sales Officer", "Field Sales Reviewer", "Field Sales Quality Reviewer", "Field Sales Agronomy Reviewer",
 	]]]},
 ]
 
 permission_query_conditions = {
+	"Field Sales Demo Recipe": "fieldsales.field_sales.activity_access.recipe_query",
+	"Field Sales Demo Cycle": "fieldsales.field_sales.activity_access.cycle_query",
+	"Field Sales Demo Plot": "fieldsales.field_sales.activity_access.plot_query",
+	"Field Sales Event Evidence": "fieldsales.field_sales.activity_access.evidence_query",
+	"Field Sales Event": "fieldsales.field_sales.activity_access.event_query",
 	"Field Sales Report": "fieldsales.field_sales.report_access.report_query",
 	"Field Sales Customer Intake": "fieldsales.field_sales.access.intake_query",
 	"Field Sales Visit": "fieldsales.field_sales.access.visit_query",
@@ -294,6 +299,11 @@ permission_query_conditions = {
 }
 
 has_permission = {
+	"Field Sales Demo Recipe": "fieldsales.field_sales.activity_access.activity_permission",
+	"Field Sales Demo Cycle": "fieldsales.field_sales.activity_access.activity_permission",
+	"Field Sales Demo Plot": "fieldsales.field_sales.activity_access.activity_permission",
+	"Field Sales Event Evidence": "fieldsales.field_sales.activity_access.activity_permission",
+	"Field Sales Event": "fieldsales.field_sales.activity_access.activity_permission",
 	"Field Sales Report": "fieldsales.field_sales.report_access.report_permission",
 	"Field Sales Customer Intake": "fieldsales.field_sales.access.record_permission",
 	"Field Sales Visit": "fieldsales.field_sales.access.record_permission",

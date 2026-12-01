@@ -1,0 +1,1 @@
+from fieldsales.field_sales.demo_planning import FieldSalesDemoRecipe

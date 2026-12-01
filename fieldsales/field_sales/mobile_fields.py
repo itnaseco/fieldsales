@@ -28,6 +28,8 @@ def describe_field(doctype, field, scope, policy):
 	default = df.default if kind == "select" else None
 	if field.key == "activity_date" or field.key == "posting_date":
 		default = nowdate()
+	elif field.key in ("starts_on", "planting_date"):
+		default = nowdate()
 	elif field.key == "customer_type":
 		default = "Company"
 	elif field.key == "address_type":
@@ -162,10 +164,14 @@ def _clean(doctype, fields, payload, scope, policy):
 		df = docfield(doctype, field)
 		kind = input_kind(df, field)
 		if kind == "number":
-			zero_allowed = doctype == REPORT and key == "quantity"
+			zero_allowed = (doctype == REPORT and key == "quantity") or key == "attendee_count"
 			if (type(value) not in (float, int) or not math.isfinite(value)
+				or (df.fieldtype == "Int" and int(value) != value)
 				or value > 10**12 or value < 0 or not zero_allowed and value == 0):
 				frappe.throw(_("{0} must be a valid quantity or amount.").format(_(field.label or df.label)))
+		elif kind == "boundary":
+			if not isinstance(value, str) or len(value) > 100_000:
+				frappe.throw(_("Use the boundary editor to draw or walk the plot."))
 		elif kind == "check":
 			if type(value) is not bool:
 				frappe.throw(_("A checkbox has an invalid value."))
