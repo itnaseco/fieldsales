@@ -16,6 +16,7 @@ from fieldsales.field_sales.mobile_schema import REPORT
 from fieldsales.field_sales.demo_catalog import apply_fieldops_catalog
 
 ACRE_M2 = 4046.8564224
+HECTARE_M2 = 10_000
 EARTH_RADIUS_M = 6371008.8
 PLAN_FIELDS = ("plot", "recipe", "planting_date", "planned_area_acres", "company", "territory", "external_id")
 
@@ -135,10 +136,11 @@ class FieldSalesDemoCycle(Document):
 			{"stage_name": stage, "day_offset": offset, "due_on": dates[stage]}
 			for stage, offset in offsets.items()
 		])
+		planted_hectares = area / HECTARE_M2
 		self.set("inputs", [{
 			"stage_name": row.stage_name, "item": row.item, "uom": row.uom,
 			"rate_per_hectare": row.rate_per_hectare, "required_by": dates[row.stage_name],
-			"planned_qty": flt(row.rate_per_hectare * area / 10_000, 6),
+			"planned_qty": flt(row.rate_per_hectare * planted_hectares, 6),
 		} for row in recipe.inputs] if area else [])
 
 	def _validate_approved(self, prior):
@@ -220,11 +222,12 @@ def _confirm_planting(doc, day, batch):
 
 def cycle_details(doc):
 	return {
+		"input_plan_area_acres": flt(doc.area_m2) / ACRE_M2 if doc.inputs else None,
 		"stages": [{"name": row.name, "stage": row.stage_name,
 			"due": str(row.due_on), "completed": str(row.completed_on) if row.completed_on else None,
 			"notes": row.notes, "day_offset": row.day_offset} for row in doc.stages],
 		"planned_inputs": [{"stage": row.stage_name, "item": row.item, "quantity": row.planned_qty,
-			"uom": row.uom, "due": str(row.required_by)} for row in doc.inputs],
+			"uom": row.uom, "rate_per_hectare": row.rate_per_hectare, "due": str(row.required_by)} for row in doc.inputs],
 		"can_record_progress": doc.assigned_officer == frappe.session.user,
 		"demo_plot": plot_details(doc),
 	}

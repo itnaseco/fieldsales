@@ -53,8 +53,8 @@ def outlet_gps_fields(doc):
 		longitude, latitude = geometry["coordinates"]
 		if _valid_axis(latitude, 90) and _valid_axis(longitude, 180):
 			return [
-				{"label": _("Latitude"), "value": f"{latitude:.6f}"},
-				{"label": _("Longitude"), "value": f"{longitude:.6f}"},
+				{"key": "latitude", "label": _("Latitude"), "value": f"{latitude:.6f}"},
+				{"key": "longitude", "label": _("Longitude"), "value": f"{longitude:.6f}"},
 			]
 	except (KeyError, TypeError, ValueError):
 		pass
