@@ -84,7 +84,8 @@
  "permissions": [
   {
    "role": "Field Sales Officer",
-   "read": 1
+   "read": 1,
+   "create": 1
   },
   {
    "role": "Field Sales Reviewer",

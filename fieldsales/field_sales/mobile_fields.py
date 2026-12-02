@@ -5,6 +5,7 @@ from frappe import _
 from frappe.utils import getdate, nowdate
 
 from fieldsales.field_sales.access import PILOT
+from fieldsales.field_sales.activity_access import PLOT
 from fieldsales.field_sales.mobile_location import ADDRESS_LOCATION, OUTLET_GPS, can_capture_outlet_gps, encode_outlet_gps
 from fieldsales.field_sales.mobile_schema import ATTACHMENT, REPORT
 from fieldsales.field_sales.mobile_scope import link_filters
@@ -86,6 +87,10 @@ def lookup(record, field_key, is_line, scope, policy, context, term):
 	if df.fieldtype != "Link":
 		frappe.throw(_("This field does not use linked records."))
 	target = df.options
+	if record.doctype == PLOT and field_key == "farm":
+		from fieldsales.field_sales.demo_surveys import farm_options
+
+		return farm_options(scope, term)
 	if not frappe.has_permission(target, "read") and not frappe.has_permission(target, "select"):
 		return []
 	filters = link_filters(target, field_key, scope, policy, context)
@@ -185,6 +190,10 @@ def _clean(doctype, fields, payload, scope, policy):
 					frappe.throw(_("Use a valid date in {0}.").format(_(field.label or df.label)))
 			elif kind == "select" and value not in choices(df):
 				frappe.throw(_("Select a valid value for {0}.").format(_(field.label or df.label)))
+			elif kind == "link" and doctype == PLOT and key == "farm":
+				from fieldsales.field_sales.demo_surveys import require_survey_farm
+
+				require_survey_farm(scope, value)
 			elif kind == "link":
 				filters = link_filters(df.options, key, scope, policy, payload)
 				if "name" in filters:

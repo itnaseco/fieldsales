@@ -5,6 +5,10 @@
  "engine": "InnoDB",
  "field_order": [
   "recipe_name",
+  "fieldops_crop_doctype",
+  "fieldops_variety_doctype",
+  "fieldops_crop",
+  "fieldops_variety",
   "crop",
   "variety",
   "source_recipe",
@@ -25,18 +29,46 @@
    "in_list_view": 1
   },
   {
+   "fieldname": "fieldops_crop_doctype",
+   "label": "Crop catalog",
+   "fieldtype": "Link",
+   "options": "DocType",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "fieldops_variety_doctype",
+   "label": "Variety catalog",
+   "fieldtype": "Link",
+   "options": "DocType",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "fieldops_crop",
+   "label": "FieldOps Crop",
+   "fieldtype": "Dynamic Link",
+   "options": "fieldops_crop_doctype"
+  },
+  {
+   "fieldname": "fieldops_variety",
+   "label": "FieldOps Crop Variety",
+   "fieldtype": "Dynamic Link",
+   "options": "fieldops_variety_doctype"
+  },
+  {
    "fieldname": "crop",
    "fieldtype": "Data",
    "label": "Crop",
-   "reqd": 1,
-   "in_list_view": 1
+   "in_list_view": 1,
+   "depends_on": "eval:!doc.fieldops_crop"
   },
   {
    "fieldname": "variety",
    "fieldtype": "Data",
    "label": "Variety",
-   "reqd": 1,
-   "in_list_view": 1
+   "in_list_view": 1,
+   "depends_on": "eval:!doc.fieldops_variety"
   },
   {
    "fieldname": "source_recipe",
@@ -115,5 +147,6 @@
  "sort_order": "DESC",
  "autoname": "format:FSDR-{#####}",
  "naming_rule": "Expression",
- "title_field": "recipe_name"
+ "title_field": "recipe_name",
+ "search_fields": "crop,variety"
 }

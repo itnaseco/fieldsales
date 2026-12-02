@@ -35,6 +35,8 @@ def activity_permission(doc, user=None, ptype=None):
 		return (ptype == "create" and OFFICER in roles and doc.owner == user) or (
 			ptype in ("write", "create") and REVIEWER in roles
 		)
+	if doc.doctype == PLOT and ptype == "create" and doc.flags.fieldsales_plot_survey:
+		return OFFICER in roles and doc.owner == user
 	if doc.doctype == RECIPE:
 		return ptype in ("write", "create") and AGRONOMY in roles
 	return ptype in ("write", "create") and AGRONOMY in roles
@@ -97,7 +99,7 @@ def can_configure_demo(doc, user=None):
 
 def require_demo_configuration(doc):
 	if not can_configure_demo(doc):
-		frappe.throw(_("Set up demo farms, plots and cycles in Desk with Agronomy access."), frappe.PermissionError)
+		frappe.throw(_("Configure this demo record in Desk with Agronomy access."), frappe.PermissionError)
 
 
 def validate_cycle_assignment(doc):

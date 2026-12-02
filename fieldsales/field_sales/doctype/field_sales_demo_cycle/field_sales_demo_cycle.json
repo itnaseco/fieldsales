@@ -8,6 +8,8 @@
   "plot",
   "assigned_officer",
   "recipe",
+  "planned_crop",
+  "planned_variety",
   "seed_item",
   "seed_batch",
   "planting_date",
@@ -57,6 +59,18 @@
    "label": "Demo Recipe",
    "options": "Field Sales Demo Recipe",
    "reqd": 1
+  },
+  {
+   "fieldname": "planned_crop",
+   "label": "Crop",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "planned_variety",
+   "label": "Variety",
+   "fieldtype": "Data",
+   "read_only": 1
   },
   {
    "fieldname": "seed_item",

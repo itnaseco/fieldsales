@@ -114,6 +114,8 @@ def create_record(kind, record, scope, policy, mutation_id, payload):
 		if record.doctype == EVENT and values.get("follow_up_due"):
 			values["follow_up_owner"] = actor
 		doc = frappe.get_doc({"doctype": record.doctype, **scope, **values, "external_id": mutation_id})
+		if record.doctype == PLOT:
+			doc.flags.fieldsales_plot_survey = True
 	else:
 		doc = build_document(record, values, scope)
 	doc.insert()

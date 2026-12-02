@@ -17,7 +17,7 @@ CUSTOMER_GROUPS = ("orders", "outlets", "contacts", "visits", "complaints", "col
 FIELDS = {
 	"field_events": ("follow_up_owner",),
 	"demo_plots": ("area_acres", "area_m2", "boundary_revision"),
-	"demo_cycles": ("seed_item", "seed_batch", "planted_on", "area_m2", "recipe_version", "outcome"),
+	"demo_cycles": ("planned_crop", "planned_variety", "seed_item", "seed_batch", "planted_on", "area_m2", "recipe_version", "outcome"),
 	"bank_evidence": ("customer", "sales_order", "amount", "currency", "reference", "activity_date"),
 	"customers": ("customer_primary_contact",),
 	"outlets": ("email_id",),
@@ -87,7 +87,9 @@ class RecordDetails:
 			target, field = ("demo_plots", "farm") if kind == "demo_farms" else ("demo_cycles", "plot")
 			result = {"related": self.references(target, self.find_rows(target, {field: doc.name}))}
 			if kind == "demo_plots":
-				result["plot_boundary"] = doc.boundary
+				from fieldsales.field_sales.demo_surveys import survey_details
+
+				result["demo_plot"] = survey_details(doc)
 			return result
 		if kind == "demo_cycles":
 			from fieldsales.field_sales.demo_planning import cycle_details

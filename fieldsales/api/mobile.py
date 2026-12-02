@@ -3,6 +3,7 @@ from frappe import _
 
 from fieldsales.field_sales.access import require_officer
 from fieldsales.field_sales.demo_planning import capture_plot_boundary, log_progress
+from fieldsales.field_sales.demo_surveys import update_survey_boundary
 from fieldsales.field_sales.mobile_attendance import attendance_month
 from fieldsales.field_sales.mobile_event_files import (
 	TRAINING_TYPES, attendance_required, event_file_content, finish_event, upload_event_file,
@@ -145,3 +146,10 @@ def save_demo_boundary(cycle: str, expected_modified: str, boundary: str, compan
 def my_attendance_month(month: str):
 	scope, _policy = require_officer()
 	return attendance_month(month, scope)
+
+
+@frappe.whitelist(methods=["POST"])
+def save_demo_plot_survey(plot: str, expected_modified: str, boundary: str, company: str, territory: str,
+	access_policy: str):
+	scope, _policy = _current_scope(company, territory, access_policy)
+	return update_survey_boundary(plot, scope, expected_modified, boundary)

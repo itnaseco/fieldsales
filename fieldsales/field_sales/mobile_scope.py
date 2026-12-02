@@ -87,7 +87,7 @@ def customer_filters(scope, policy):
 
 
 def can_create(record, scope):
-	if record.doctype in (PLOT, CYCLE) or record.report_type == "Demo Farm":
+	if record.doctype == CYCLE or record.report_type == "Demo Farm":
 		return False
 	return (bool(record.fields or record.lines)
 		and frappe.has_permission(record.doctype, "create")
