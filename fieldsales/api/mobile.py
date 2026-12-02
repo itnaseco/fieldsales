@@ -18,9 +18,18 @@ from fieldsales.field_sales.mobile_scope import can_create, record_type
 
 
 @frappe.whitelist(methods=["GET"])
-def list_records(kind: str, start: int = 0):
+def list_records(kind: str, start: int = 0, parent: str | None = None):
 	scope, policy = require_officer()
-	return get_records(kind, record_type(kind), scope, policy, start)
+	record = record_type(kind)
+	if parent is None:
+		return get_records(kind, record, scope, policy, start)
+	parent_types = {"demo_plots": ("demo_farms", "farm"), "demo_cycles": ("demo_plots", "plot")}
+	if kind not in parent_types:
+		frappe.throw(_("This list does not support a parent record."))
+	parent_kind, field = parent_types[kind]
+	if not RecordDetails(scope, policy).document(parent_kind, parent):
+		frappe.throw(_("This demo record is unavailable to your account."), frappe.PermissionError)
+	return {**get_records(kind, record, scope, policy, start, parent_filter={field: parent}), "parent": parent}
 
 
 @frappe.whitelist(methods=["GET"])

@@ -109,10 +109,11 @@ RECORDS = {
 		"Event Participation", F("event_type", True), F("location", True, "Venue"),
 		F("customer", label="Customer or dealer"), F("notes", True, "Activities and follow-up"), PHOTO,
 	),
-	"demo_farms": report(
-		"Demo Farm", F("contact_name", True, "Host"), F("location", True, "Location or GPS pin"),
-		F("plot_label", True), ITEM, F("quantity", label="Plot area (m²)"), F("notes", True, "Objective"), PHOTO,
-	),
+	"demo_farms": Record(REPORT, "subject", (
+		F("subject", True, "Farm name"), F("contact_name", True, "Host"),
+		F("location", True, "Location or GPS pin"), F("activity_date", True, "Registration date"),
+		F("notes", True, "Objective"), PHOTO,
+	), "review_status", report_type="Demo Farm"),
 	"cycle_observations": report(
 		"Demo Observation", F("demo_cycle", True), F("milestone", True),
 		F("location", label="Location or GPS pin"), F("notes", True, "Findings and next action"), PHOTO,

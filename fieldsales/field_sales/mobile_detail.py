@@ -8,7 +8,7 @@ from fieldsales.field_sales.capture import RECEIPT
 from fieldsales.field_sales.mobile_location import outlet_gps_fields
 from fieldsales.field_sales.mobile_records import record_summary, section_filters, summary_fields
 from fieldsales.field_sales.mobile_schema import ATTACHMENT, RECORDS, REPORT
-from fieldsales.field_sales.mobile_scope import CAPTURES, customer_filters, read_scope
+from fieldsales.field_sales.mobile_scope import CAPTURES, can_create, customer_filters, read_scope
 
 
 CUSTOMER_GROUPS = ("orders", "outlets", "contacts", "visits", "complaints", "collections", "deliveries")
@@ -16,6 +16,7 @@ CUSTOMER_GROUPS = ("orders", "outlets", "contacts", "visits", "complaints", "col
 
 FIELDS = {
 	"field_events": ("follow_up_owner",),
+	"demo_farms": ("plot_label", "item", "quantity"),
 	"demo_plots": ("area_acres", "area_m2", "boundary_revision"),
 	"demo_cycles": ("planned_crop", "planned_variety", "seed_item", "seed_batch", "planted_on", "area_m2", "recipe_version", "outcome"),
 	"bank_evidence": ("customer", "sales_order", "amount", "currency", "reference", "activity_date"),
@@ -86,10 +87,13 @@ class RecordDetails:
 		if kind in ("demo_farms", "demo_plots"):
 			target, field = ("demo_plots", "farm") if kind == "demo_farms" else ("demo_cycles", "plot")
 			result = {"related": self.references(target, self.find_rows(target, {field: doc.name}))}
-			if kind == "demo_plots":
-				from fieldsales.field_sales.demo_surveys import survey_details
+			if kind == "demo_farms":
+				result["demo_farm_workflow"] = {"can_record_plot": can_create(RECORDS["demo_plots"], self.scope)}
+			else:
+				from fieldsales.field_sales.demo_surveys import plot_cycle_setup_stage, survey_details
 
 				result["demo_plot"] = survey_details(doc)
+				result["demo_plot_stage"] = plot_cycle_setup_stage(doc)
 			return result
 		if kind == "demo_cycles":
 			from fieldsales.field_sales.demo_planning import cycle_details
@@ -139,7 +143,7 @@ class RecordDetails:
 		if found:
 			doctype = RECORDS[kind].doctype
 			doc = frappe.get_doc(doctype, name)
-			if doctype in CAPTURES or doc.has_permission("read"):
+			if kind == "demo_farms" or doctype in CAPTURES or doc.has_permission("read"):
 				doc.apply_fieldlevel_read_permissions()
 				if kind not in LINKED_MASTERS or self.customers(doc, customer):
 					result = doc
@@ -151,7 +155,7 @@ class RecordDetails:
 		conditions = self._record_conditions(kind, wanted)
 		if conditions is None:
 			return []
-		read = frappe.get_all if record.doctype in CAPTURES else frappe.get_list
+		read = frappe.get_all if record.doctype in CAPTURES or kind == "demo_farms" else frappe.get_list
 		return read(record.doctype, filters=conditions, fields=summary_fields(kind, record),
 			order_by="modified desc, name desc", limit=limit, start=start)
 
@@ -258,10 +262,15 @@ def _fields(kind, record, doc):
 			specs.pop(key, None)
 	if record.doctype == REPORT:
 		specs["report_type"] = None
+	shared_farm = kind == "demo_farms" and not doc.has_permission("read")
+	if shared_farm:
+		# The scoped farm registry shares setup details with survey officers.
+		specs = {key: label for key, label in specs.items()
+			if key in {"subject", "contact_name", "location", "activity_date", "report_type"}}
 	fields = _values(doc, specs)
 	if kind == "outlets":
 		fields.extend(outlet_gps_fields(doc))
-	if record.doctype == REPORT and doc.get(ATTACHMENT):
+	if record.doctype == REPORT and not shared_farm and doc.get(ATTACHMENT):
 		fields.append({"label": _("Evidence"), "value": _("Photo attached")})
 	return fields
 

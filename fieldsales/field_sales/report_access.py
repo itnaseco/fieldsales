@@ -17,14 +17,14 @@ def report_permission(doc, user=None, ptype=None):
 	roles = set(frappe.get_roles(user))
 	if "System Manager" in roles:
 		return True
-	if doc.report_type == "Demo Farm" and ptype in ("create", "write"):
-		from fieldsales.field_sales.activity_access import can_configure_demo
-
-		return can_configure_demo(doc, user)
 	if ptype in (None, "read", "select", "create") and doc.owner == user:
 		scope = _officer_scope(user, roles)
 		if scope and doc.company == scope.company and doc.territory == scope.territory:
 			return True
+	if doc.report_type == "Demo Farm" and ptype in ("create", "write"):
+		from fieldsales.field_sales.activity_access import can_configure_demo
+
+		return can_configure_demo(doc, user)
 	if ptype not in (None, "read", "select", "write"):
 		return False
 	review_roles = roles - {"Field Sales Agronomy Reviewer"} if ptype == "write" else roles

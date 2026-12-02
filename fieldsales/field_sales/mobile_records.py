@@ -17,7 +17,7 @@ from fieldsales.field_sales.mobile_scope import CAPTURES, can_create, read_scope
 PAGE = 30
 
 
-def list_records(kind, record, scope, policy, start):
+def list_records(kind, record, scope, policy, start, *, parent_filter=None):
 	if not 0 <= start <= 10000:
 		frappe.throw(_("Invalid record page."))
 	doctype = record.doctype
@@ -36,8 +36,8 @@ def list_records(kind, record, scope, policy, start):
 		rows = frappe.get_list(doctype, filters={"name": ["in", names[:PAGE]]}, **query) if names else []
 		has_next = len(names) > PAGE
 	else:
-		filters = section_filters(kind, filters)
-		read = frappe.get_all if doctype in CAPTURES else frappe.get_list
+		filters = {**section_filters(kind, filters), **(parent_filter or {})}
+		read = frappe.get_all if doctype in CAPTURES or kind == "demo_farms" else frappe.get_list
 		rows = read(doctype, filters=filters, **query)
 		has_next = len(rows) > PAGE
 	return {

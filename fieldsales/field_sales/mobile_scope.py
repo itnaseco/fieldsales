@@ -68,6 +68,10 @@ def read_scope(record, scope, policy):
 		return dict(scope, assigned_officer=frappe.session.user, status=["!=", "Cancelled"]), None
 	if doctype in {EVENT, PLOT}:
 		return dict(scope), None
+	if record.report_type == "Demo Farm":
+		from fieldsales.field_sales.demo_surveys import survey_farm_filters
+
+		return survey_farm_filters(scope), None
 	if doctype in CAPTURES or doctype == REPORT:
 		filters = dict(scope, owner=frappe.session.user)
 		if record.report_type:
@@ -87,7 +91,7 @@ def customer_filters(scope, policy):
 
 
 def can_create(record, scope):
-	if record.doctype == CYCLE or record.report_type == "Demo Farm":
+	if record.doctype == CYCLE:
 		return False
 	return (bool(record.fields or record.lines)
 		and frappe.has_permission(record.doctype, "create")

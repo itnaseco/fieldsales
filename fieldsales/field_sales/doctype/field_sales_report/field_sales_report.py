@@ -5,14 +5,16 @@ from frappe import _
 from frappe.model.document import Document
 
 from fieldsales.field_sales.access import require_officer
-from fieldsales.field_sales.activity_access import can_configure_demo, require_demo_configuration
+from fieldsales.field_sales.activity_access import can_configure_demo
 from fieldsales.field_sales.mobile_schema import REPORTS
+from fieldsales.field_sales.report_access import report_permission
 
 
 class FieldSalesReport(Document):
 	def before_insert(self):
-		if self.report_type == "Demo Farm":
-			require_demo_configuration(self)
+		if self.report_type == "Demo Farm" and not self.flags.fieldsales_mobile_report:
+			if not report_permission(self, ptype="create"):
+				frappe.throw(_("You can register demo farms in your Field Sales company and territory."), frappe.PermissionError)
 			self.external_id = self.external_id or str(uuid4())
 			return
 		if not self.flags.fieldsales_mobile_report:
