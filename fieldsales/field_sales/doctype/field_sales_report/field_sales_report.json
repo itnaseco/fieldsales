@@ -27,6 +27,8 @@
   "reference",
   "payment_method",
   "fulfillment_route",
+  "delivery_handover",
+  "legacy_fulfillment_route",
   "field_event",
   "demo_cycle",
   "event_type",
@@ -166,7 +168,21 @@
    "fieldname": "fulfillment_route",
    "fieldtype": "Select",
    "label": "Fulfillment route",
-   "options": "Officer Stock\nRegional Hub Pickup\nDirect from Head Office"
+   "options": "\nTransporter Direct\nConsolidated Drop-off Point\nOfficer Stock\nHistorical Route"
+  },
+  {
+   "fieldname": "delivery_handover",
+   "fieldtype": "Select",
+   "label": "Customer handover method",
+   "options": "\nCollected at Drop-off Point\nDelivered to Customer Outlet",
+   "depends_on": "eval:doc.report_type == 'Delivery Proof' && doc.fulfillment_route == 'Consolidated Drop-off Point'"
+  },
+  {
+   "fieldname": "legacy_fulfillment_route",
+   "fieldtype": "Data",
+   "label": "Original delivery route label",
+   "read_only": 1,
+   "depends_on": "legacy_fulfillment_route"
   },
   {
    "fieldname": "event_type",

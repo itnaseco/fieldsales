@@ -6,6 +6,7 @@ from frappe.utils import getdate, nowdate
 
 from fieldsales.field_sales.access import PILOT
 from fieldsales.field_sales.activity_access import PLOT
+from fieldsales.field_sales.delivery_routes import RETIRED_ROUTES
 from fieldsales.field_sales.mobile_location import ADDRESS_LOCATION, OUTLET_GPS, can_capture_outlet_gps, encode_outlet_gps
 from fieldsales.field_sales.mobile_schema import ATTACHMENT, REPORT
 from fieldsales.field_sales.mobile_scope import link_filters
@@ -41,12 +42,14 @@ def describe_field(doctype, field, scope, policy):
 		default = frappe.db.get_value("Company", scope.company, "default_currency")
 	return {
 		"key": field.key, "label": _(field.label or df.label), "kind": kind,
-		"required": field.required, "options": choices(df) if kind == "select" else [],
+		"required": field.required and not field.visible_when,
+		"options": choices(df) if kind == "select" else [],
 		"default": default,
-		"depends_on": {
+		"depends_on": field.visible_when[0] if field.visible_when else {
 			"outlet": "customer", "shipping_address_name": "customer",
 			"sales_order": "customer", "delivery_note": "customer", "batch": "item",
 		}.get(field.key),
+		**({"depends_on_value": field.visible_when[1]} if field.visible_when else {}),
 	}
 
 
@@ -75,7 +78,8 @@ def input_kind(df, field):
 
 
 def choices(df):
-	return [value for value in (df.options or "").splitlines() if value]
+	return [value for value in (df.options or "").splitlines()
+		if value and (df.fieldname != "fulfillment_route" or value not in RETIRED_ROUTES)]
 
 
 def lookup(record, field_key, is_line, scope, policy, context, term):
@@ -162,6 +166,12 @@ def _clean(doctype, fields, payload, scope, policy):
 			values[key] = scope.territory
 			continue
 		value = payload.get(key)
+		if field.visible_when:
+			parent, expected = field.visible_when
+			if values.get(parent) != expected:
+				if value not in (None, ""):
+					frappe.throw(_("Drop-off details apply only to the consolidated delivery route."))
+				continue
 		if value in (None, "") or isinstance(value, str) and not value.strip():
 			if field.required:
 				_missing(doctype, field)
@@ -189,6 +199,8 @@ def _clean(doctype, fields, payload, scope, policy):
 				if len(value) != 10 or str(getdate(value)) != value:
 					frappe.throw(_("Use a valid date in {0}.").format(_(field.label or df.label)))
 			elif kind == "select" and value not in choices(df):
+				if key == "fulfillment_route" and value in RETIRED_ROUTES:
+					frappe.throw(_("This delivery route was retired. Reopen the form and select the actual route."))
 				frappe.throw(_("Select a valid value for {0}.").format(_(field.label or df.label)))
 			elif kind == "link" and doctype == PLOT and key == "farm":
 				from fieldsales.field_sales.demo_surveys import require_survey_farm

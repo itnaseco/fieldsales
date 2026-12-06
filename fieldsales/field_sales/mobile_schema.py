@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from fieldsales.field_sales.delivery_routes import CONSOLIDATED_DROPOFF
+
 
 @dataclass(frozen=True)
 class Field:
@@ -7,6 +9,7 @@ class Field:
 	required: bool = False
 	label: str | None = None
 	kind: str | None = None
+	visible_when: tuple[str, str] | None = None
 
 
 @dataclass(frozen=True)
@@ -87,8 +90,12 @@ RECORDS = {
 		F("reference", True, "Receipt or collection reference"), F("notes"), PHOTO,
 	),
 	"deliveries": report(
-		"Delivery Proof", CUSTOMER, ORDER, F("outlet", True), F("delivery_note"),
-		F("fulfillment_route", True), ITEM, F("batch"),
+		"Delivery Proof", CUSTOMER, ORDER, F("outlet", True, "Order outlet"), F("delivery_note"),
+		F("fulfillment_route", True),
+		F("location", True, "Drop-off point (name and location)",
+			visible_when=("fulfillment_route", CONSOLIDATED_DROPOFF)),
+		F("delivery_handover", True, visible_when=("fulfillment_route", CONSOLIDATED_DROPOFF)),
+		F("reference", label="Dispatch or waybill reference"), ITEM, F("batch"),
 		F("quantity", True, "Quantity accepted"), F("uom", True),
 		F("contact_name", True, "Receiver"), F("notes", label="Shortage, refusal or delivery notes"), PHOTO,
 	),
@@ -98,7 +105,7 @@ RECORDS = {
 	),
 	"stock_handovers": report(
 		"Stock Handover", WAREHOUSE, ITEM, F("batch"), QTY, F("uom", True),
-		F("reference", True, "Transfer or hub reference"), F("contact_name", True, "Handed over by"),
+		F("reference", True, "Stock transfer reference"), F("contact_name", True, "Handed over by"),
 		F("notes", label="Shortage or exception"), PHOTO,
 	),
 	"stock_counts": report(

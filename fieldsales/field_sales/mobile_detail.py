@@ -6,6 +6,7 @@ from frappe.utils import strip_html
 
 from fieldsales.field_sales.capture import RECEIPT
 from fieldsales.field_sales.mobile_location import outlet_gps_fields
+from fieldsales.field_sales.mobile_list_query import RecordListQuery
 from fieldsales.field_sales.mobile_records import record_summary, section_filters, summary_fields
 from fieldsales.field_sales.mobile_schema import ATTACHMENT, RECORDS, REPORT
 from fieldsales.field_sales.mobile_scope import CAPTURES, can_create, customer_filters, read_scope
@@ -106,27 +107,38 @@ class RecordDetails:
 			return {"can_attach_bank_receipt": doc.has_permission("write"), "bank_receipts": order_receipts(self, doc)}
 		return {}
 
-	def customer_related(self, customer, kind, start=0):
+	def customer_related(self, customer, kind, start=0, *, list_query=None):
 		if kind not in CUSTOMER_GROUPS or not 0 <= start <= 10000:
 			frappe.throw(_("Invalid Customer related-record page."))
 		if not self.document("customers", customer):
 			frappe.throw(_("This customer is unavailable to your Field Sales account."), frappe.PermissionError)
 		record = RECORDS[kind]
-		if kind in LINKED_MASTERS:
-			filters = self._linked_master_filters(kind, customer)
-			rows = self.linked_master_rows(kind, customer, start=start)
-		else:
-			filters = self._record_conditions(kind, {"customer": customer})
-			rows = self.find_rows(kind, {"customer": customer}, start=start)
-		read = frappe.get_all if record.doctype in CAPTURES else frappe.get_list
-		count = 0
+		list_query = list_query or RecordListQuery(kind, record, self.scope)
+		filters = self._linked_master_filters(kind, customer) if kind in LINKED_MASTERS else (
+			self._record_conditions(kind, {"customer": customer})
+		)
+		count, rows = 0, []
+		if filters is not None:
+			options = {}
+			if list_query:
+				filters = list_query.filters(filters)
+				options["or_filters"] = list_query.matches
+			fields = summary_fields(kind, record)
+			order = "modified desc, name desc"
+			if kind == "outlets":
+				fields.append("is_shipping_address")
+				order = f"is_shipping_address desc, {order}"
+			read = frappe.get_all if record.doctype in CAPTURES else frappe.get_list
+			rows = read(record.doctype, filters=filters, fields=fields,
+				order_by=order, limit=RELATED_LIMIT, start=start, **options)
 		if filters is not None and (rows or start):
-			total = read(record.doctype, filters=filters, fields=[{"COUNT": "name", "as": "total"}], order_by="", limit=1)
+			total = read(record.doctype, filters=filters, fields=[{"COUNT": "name", "as": "total"}], order_by="", limit=1, **options)
 			count = total[0].total if total else 0
 		end = start + len(rows)
 		return {
 			"kind": kind, "count": count, "rows": self.references(kind, rows, customer),
 			"next_start": end if rows and end < count else None,
+			**({"list_filters": list_query.options} if list_query else {}),
 		}
 
 	def document(self, kind, name, customer=None):
@@ -255,6 +267,8 @@ def _fields(kind, record, doc):
 		specs["is_shipping_address"] = "Default outlet"
 	if kind == "orders":
 		specs["customer_address"] = "Billing address"
+	if kind == "deliveries":
+		specs["legacy_fulfillment_route"] = None
 	for key in FIELDS.get(kind, ()):
 		specs.setdefault(key, None)
 	if record.doctype in CAPTURES and doc.get("location_status") != "GPS":

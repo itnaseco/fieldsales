@@ -10,6 +10,7 @@ from fieldsales.field_sales.mobile_event_files import (
 )
 from fieldsales.field_sales.mobile_detail import RecordDetails
 from fieldsales.field_sales.mobile_fields import describe_form, lookup
+from fieldsales.field_sales.mobile_list_query import RecordListQuery
 from fieldsales.field_sales.mobile_outlets import set_preferred_outlet, update_outlet_gps
 from fieldsales.field_sales.mobile_receipts import attach_receipt, receipt_image
 from fieldsales.field_sales.mobile_records import create_record as save_record
@@ -18,18 +19,23 @@ from fieldsales.field_sales.mobile_scope import can_create, record_type
 
 
 @frappe.whitelist(methods=["GET"])
-def list_records(kind: str, start: int = 0, parent: str | None = None):
+def list_records(kind: str, start: int = 0, parent: str | None = None,
+	q: str = "", status: str = "", category: str = "", updated_days: int = 0):
 	scope, policy = require_officer()
 	record = record_type(kind)
+	query = RecordListQuery(kind, record, scope, q, status, category, updated_days)
 	if parent is None:
-		return get_records(kind, record, scope, policy, start)
+		return {**get_records(kind, record, scope, policy, start, list_query=query), "list_filters": query.options}
 	parent_types = {"demo_plots": ("demo_farms", "farm"), "demo_cycles": ("demo_plots", "plot")}
 	if kind not in parent_types:
 		frappe.throw(_("This list does not support a parent record."))
 	parent_kind, field = parent_types[kind]
 	if not RecordDetails(scope, policy).document(parent_kind, parent):
 		frappe.throw(_("This demo record is unavailable to your account."), frappe.PermissionError)
-	return {**get_records(kind, record, scope, policy, start, parent_filter={field: parent}), "parent": parent}
+	return {
+		**get_records(kind, record, scope, policy, start, parent_filter={field: parent}, list_query=query),
+		"parent": parent, "list_filters": query.options,
+	}
 
 
 @frappe.whitelist(methods=["GET"])
@@ -40,9 +46,11 @@ def record_detail(kind: str, name: str, customer: str | None = None):
 
 
 @frappe.whitelist(methods=["GET"])
-def customer_related(customer: str, kind: str, start: int = 0):
+def customer_related(customer: str, kind: str, start: int = 0,
+	q: str = "", status: str = "", category: str = "", updated_days: int = 0):
 	scope, policy = require_officer()
-	return RecordDetails(scope, policy).customer_related(customer, kind, start)
+	query = RecordListQuery(kind, record_type(kind), scope, q, status, category, updated_days)
+	return RecordDetails(scope, policy).customer_related(customer, kind, start, list_query=query)
 
 
 @frappe.whitelist(methods=["POST"])

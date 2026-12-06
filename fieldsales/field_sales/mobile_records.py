@@ -17,7 +17,7 @@ from fieldsales.field_sales.mobile_scope import CAPTURES, can_create, read_scope
 PAGE = 30
 
 
-def list_records(kind, record, scope, policy, start, *, parent_filter=None):
+def list_records(kind, record, scope, policy, start, *, parent_filter=None, list_query=None):
 	if not 0 <= start <= 10000:
 		frappe.throw(_("Invalid record page."))
 	doctype = record.doctype
@@ -30,13 +30,19 @@ def list_records(kind, record, scope, policy, start, *, parent_filter=None):
 	if doctype in ("Address", "Contact"):
 		names = frappe.get_all(
 			capture.RECEIPT, filters=dict(scope, actor=frappe.session.user, target_type=doctype),
-			order_by="creation desc", start=start, limit=PAGE + 1, pluck="target_name",
+			pluck="target_name",
 		)
-		query["start"] = 0
-		rows = frappe.get_list(doctype, filters={"name": ["in", names[:PAGE]]}, **query) if names else []
-		has_next = len(names) > PAGE
+		filters = {"name": ["in", names]}
+		if list_query:
+			filters = list_query.filters(filters)
+			query["or_filters"] = list_query.matches
+		rows = frappe.get_list(doctype, filters=filters, **query) if names else []
+		has_next = len(rows) > PAGE
 	else:
 		filters = {**section_filters(kind, filters), **(parent_filter or {})}
+		if list_query:
+			filters = list_query.filters(filters)
+			query["or_filters"] = list_query.matches
 		read = frappe.get_all if doctype in CAPTURES or kind == "demo_farms" else frappe.get_list
 		rows = read(doctype, filters=filters, **query)
 		has_next = len(rows) > PAGE

@@ -7,3 +7,4 @@
 fieldsales.patches.desk_owned_demo_cycles
 
 fieldsales.patches.mobile_demo_plot_survey
+fieldsales.patches.delivery_route_history
