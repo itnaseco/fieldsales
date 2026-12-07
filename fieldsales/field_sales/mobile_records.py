@@ -10,6 +10,7 @@ from fieldsales.field_sales.activity_access import CYCLE, EVENT, PLOT, require_c
 from fieldsales.field_sales.mobile_fields import prepare_values
 from fieldsales.field_sales.mobile_images import decode_photo
 from fieldsales.field_sales.mobile_native import build_document
+from fieldsales.field_sales.mobile_outlet_distance import outlet_distance_targets
 from fieldsales.field_sales.mobile_schema import ATTACHMENT, REPORT
 from fieldsales.field_sales.mobile_scope import CAPTURES, can_create, read_scope
 
@@ -46,8 +47,11 @@ def list_records(kind, record, scope, policy, start, *, parent_filter=None, list
 		read = frappe.get_all if doctype in CAPTURES or kind == "demo_farms" else frappe.get_list
 		rows = read(doctype, filters=filters, **query)
 		has_next = len(rows) > PAGE
+	page = rows[:PAGE]
+	distance_targets = outlet_distance_targets(kind, [row.name for row in page], scope, policy)
 	return {
-		"rows": [record_summary(record, row) for row in rows[:PAGE]], "can_create": creatable,
+		"rows": [{**record_summary(record, row), **distance_targets.get(row.name, {})} for row in page],
+		"can_create": creatable,
 		"next_start": start + PAGE if has_next else None,
 	}
 

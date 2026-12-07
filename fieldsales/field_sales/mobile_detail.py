@@ -6,6 +6,7 @@ from frappe.utils import strip_html
 
 from fieldsales.field_sales.capture import RECEIPT
 from fieldsales.field_sales.mobile_location import outlet_gps_fields
+from fieldsales.field_sales.mobile_outlet_distance import outlet_distance_targets
 from fieldsales.field_sales.mobile_list_query import RecordListQuery
 from fieldsales.field_sales.mobile_records import record_summary, section_filters, summary_fields
 from fieldsales.field_sales.mobile_schema import ATTACHMENT, RECORDS, REPORT
@@ -65,7 +66,9 @@ class RecordDetails:
 		if kind == "followups":
 			actual_kind = "visits"
 		record = RECORDS[actual_kind]
+		distance = outlet_distance_targets(kind, [doc.name], self.scope, self.policy)
 		return {
+			**distance.get(doc.name, {}),
 			**record_summary(record, doc), "kind": actual_kind,
 			"fields": _fields(actual_kind, record, doc), "lines": _lines(actual_kind, record, doc),
 			**record_flows(self, actual_kind, doc, customer),
@@ -231,9 +234,10 @@ class RecordDetails:
 		)
 
 	def references(self, kind, rows, customer=None):
+		distance = outlet_distance_targets(kind, [row.name for row in rows], self.scope, self.policy)
 		return [
 			{
-				**record_summary(RECORDS[kind], row), "kind": kind,
+				**record_summary(RECORDS[kind], row), "kind": kind, **distance.get(row.name, {}),
 				**({"customer": customer} if customer else {}),
 				**({"status": _("Default outlet")} if kind == "outlets" and row.get("is_shipping_address") else {}),
 			}

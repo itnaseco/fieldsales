@@ -40,25 +40,31 @@ def encode_outlet_gps(doc, coordinates):
 
 
 def outlet_gps_fields(doc):
-	raw = doc.get(ADDRESS_LOCATION)
+	point = outlet_gps_point(doc.get(ADDRESS_LOCATION))
+	if not point:
+		return []
+	return [
+		{"key": "latitude", "label": _("Latitude"), "value": f"{point['latitude']:.6f}"},
+		{"key": "longitude", "label": _("Longitude"), "value": f"{point['longitude']:.6f}"},
+	]
+
+
+def outlet_gps_point(raw):
 	# Only display a single outlet pin. Desk also accepts other GeoJSON shapes.
 	try:
 		data = json.loads(raw)
 		if data["type"] != "FeatureCollection":
-			return []
+			return None
 		feature, = data["features"]
 		geometry = feature["geometry"]
 		if geometry["type"] != "Point":
-			return []
+			return None
 		longitude, latitude = geometry["coordinates"]
 		if _valid_axis(latitude, 90) and _valid_axis(longitude, 180):
-			return [
-				{"key": "latitude", "label": _("Latitude"), "value": f"{latitude:.6f}"},
-				{"key": "longitude", "label": _("Longitude"), "value": f"{longitude:.6f}"},
-			]
+			return {"latitude": latitude, "longitude": longitude}
 	except (KeyError, TypeError, ValueError):
 		pass
-	return []
+	return None
 
 
 def _valid_axis(value, limit):
