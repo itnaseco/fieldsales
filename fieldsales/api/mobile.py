@@ -39,10 +39,16 @@ def list_records(kind: str, start: int = 0, parent: str | None = None,
 
 
 @frappe.whitelist(methods=["GET"])
-def record_detail(kind: str, name: str, customer: str | None = None):
+def record_detail(kind: str, name: str, customer: str | None = None, expand: bool = False):
 	scope, policy = require_officer()
 	record_type(kind)
-	return RecordDetails(scope, policy).open(kind, name, customer)
+	details = RecordDetails(scope, policy)
+	result = details.open(kind, name, customer)
+	if expand and kind == "customers":
+		from fieldsales.api.offline import _expand_customer
+
+		_expand_customer(details, result)
+	return result
 
 
 @frappe.whitelist(methods=["GET"])
@@ -95,9 +101,9 @@ def create_record(
 
 
 @frappe.whitelist(methods=["POST"])
-def set_default_outlet(customer: str, outlet: str, company: str, territory: str, access_policy: str):
+def set_default_outlet(customer: str, outlet: str, company: str, territory: str, access_policy: str, expected_modified: str | None = None):
 	scope, policy = _current_scope(company, territory, access_policy)
-	set_preferred_outlet(customer, outlet, scope, policy)
+	set_preferred_outlet(customer, outlet, scope, policy, expected_modified)
 	return {"name": outlet}
 
 

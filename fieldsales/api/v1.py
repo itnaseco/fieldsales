@@ -27,6 +27,7 @@ def bootstrap():
 		"territory": assignment.territory,
 		"access_policy": policy,
 		"capture_types": list(capture.KINDS),
+		"offline_version": 1,
 		"csrf_token": get_csrf_token(),
 	}
 

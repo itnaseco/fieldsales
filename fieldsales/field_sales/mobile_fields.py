@@ -82,7 +82,7 @@ def choices(df):
 		if value and (df.fieldname != "fulfillment_route" or value not in RETIRED_ROUTES)]
 
 
-def lookup(record, field_key, is_line, scope, policy, context, term):
+def lookup(record, field_key, is_line, scope, policy, context, term, *, start=0, limit=30):
 	definitions = record.lines if is_line else record.fields
 	field = next((field for field in definitions if field.key == field_key), None)
 	if not field:
@@ -94,7 +94,7 @@ def lookup(record, field_key, is_line, scope, policy, context, term):
 	if record.doctype == PLOT and field_key == "farm":
 		from fieldsales.field_sales.demo_surveys import farm_options
 
-		return farm_options(scope, term)
+		return farm_options(scope, term, start=start, limit=limit)
 	if not frappe.has_permission(target, "read") and not frappe.has_permission(target, "select"):
 		return []
 	filters = link_filters(target, field_key, scope, policy, context)
@@ -107,7 +107,7 @@ def lookup(record, field_key, is_line, scope, policy, context, term):
 		values.append("is_shipping_address")
 	rows = frappe.get_list(
 		target, filters=filters, or_filters=search, fields=values,
-		order_by="is_shipping_address desc, name asc" if shipping else "name asc", limit=30,
+		order_by="is_shipping_address desc, name asc" if shipping else "name asc", limit=limit, start=start,
 	)
 	return [
 		{

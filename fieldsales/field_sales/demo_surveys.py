@@ -9,12 +9,12 @@ def survey_farm_filters(scope):
 	return dict(scope, report_type="Demo Farm", review_status=["!=", "Rejected"])
 
 
-def farm_options(scope, term):
+def farm_options(scope, term, *, start=0, limit=30):
 	term = term.strip()[:80]
 	search = {"subject": ["like", f"%{term}%"]} if term else None
 	return [{"value": row.name, "label": row.subject} for row in frappe.get_all(
 		REPORT, filters=survey_farm_filters(scope), or_filters=search, fields=["name", "subject"],
-		order_by="subject asc, name asc", limit=30,
+		order_by="subject asc, name asc", limit=limit, start=start,
 	)]
 
 

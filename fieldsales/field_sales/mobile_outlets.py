@@ -23,7 +23,7 @@ def can_set_preferred_outlet(doc, customer):
 	)
 
 
-def set_preferred_outlet(customer, outlet, scope, policy):
+def set_preferred_outlet(customer, outlet, scope, policy, expected_modified=None):
 	check_customer(None if policy == PILOT else scope.territory, customer)
 	_lock_customer(customer)
 	check_outlet(customer, outlet)
@@ -34,6 +34,8 @@ def set_preferred_outlet(customer, outlet, scope, policy):
 	current = _preferred_outlets(customer)
 	if current == {outlet}:
 		return
+	if expected_modified and str(doc.modified) != expected_modified:
+		frappe.throw(_("Outlet changed. Refresh before changing the default."))
 	if not _linked_only_to(doc, customer):
 		frappe.throw(_("This outlet is shared. Choose an address linked only to this customer."))
 	for name in sorted(current - {outlet}):
