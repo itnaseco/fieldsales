@@ -1,4 +1,5 @@
 """Offline protocol invariants. No database writes or live credentials required."""
+import json
 import os
 from copy import deepcopy
 from types import SimpleNamespace
@@ -74,15 +75,34 @@ class TestOfflineProtocol(TestCase):
 			self.mobile.set_default_outlet.assert_called_once()
 
 
+class TestDemoPlotStages(TestCase):
+	def test_history_priority_and_plot_visibility(self):
+		from fieldsales.field_sales import demo_surveys
+
+		plots = [SimpleNamespace(name=str(n), area_m2=n) for n in range(6)]
+		cycles = [SimpleNamespace(plot=str(key), status=status) for key, status in (
+			(2, "Closed"), (3, "Draft"), (3, "Closed"), (4, "Approved"),
+			(4, "Closed"), (4, "Draft"), (5, "In Progress"),
+		)]
+		with patch.object(demo_surveys, "frappe") as server:
+			server.get_all.return_value = cycles
+			stages = demo_surveys.plot_stages(plots, {"company": "Company", "territory": "West"})
+			self.assertEqual(list(stages.values()), ["unmapped", "ready", "completed", "draft", "active", "active"])
+			server.get_all.assert_called_once()
+			filters = server.get_all.call_args.kwargs["filters"]
+			self.assertNotIn("Cancelled", filters["status"][1])
+			self.assertEqual(filters["territory"], "West")
+			self.assertEqual(filters["plot"][1], ["1", "2", "3", "4", "5"])
+
+
 @skipUnless(os.getenv("FIELDSALES_TEST_JOURNEY") == "1", "Opt-in local development transaction")
 class TestOfflineJourney(TestCase):
 	"""Run from the bench sites directory in a standalone unittest process."""
 
 	def test_officer_order_and_receipt_replay(self):
-		from frappe.utils import add_days, nowdate
+		self._check_order(self._officer())
 
-		from fieldsales.field_sales import capture
-
+	def _officer(self):
 		frappe.init(site="naseco.local")
 		self.addCleanup(frappe.destroy)
 		frappe.connect()
@@ -102,6 +122,78 @@ class TestOfflineJourney(TestCase):
 		self.assertNotIn("System Manager", frappe.get_roles())
 		scope, policy = offline.mobile.require_officer()
 		args = {**scope, "access_policy": policy}
+		return args
+
+	def test_demo_farms_without_cycles(self):
+		args = self._officer()
+		api = offline.mobile
+		kind = "demo_plots"
+		token = uuid4().hex[:10]
+		farm = {"plot_name": "Trial " + token, "contact_name": "Host " + token, "location": "West " + token}
+		mutation = str(uuid4())
+
+		def register():
+			return api.create_record(**args, kind=kind, mutation_id=mutation, payload=farm)
+
+		fields = {field["key"]: field for field in api.form(kind)["fields"]}
+		self.assertTrue(all(fields[key]["required"] for key in farm))
+		self.assertFalse(fields["farm"]["required"])
+		self.assertFalse(fields["boundary"]["required"])
+		saved = register()
+		self.assertEqual(register()["name"], saved["name"])
+		self.assertEqual(saved["status"], "Unmapped")
+		plots = api.list_records(kind, q=token, status="Unmapped")["rows"]
+		self.assertEqual([row["name"] for row in plots], [saved["name"]])
+		detail = api.record_detail(kind, saved["name"])
+		self.assertEqual(detail["related"], [])
+		self.assertTrue(detail["demo_plot"]["can_map"])
+		self.assertFalse(detail["demo_plot"]["farm"])
+		self.assertEqual(detail["demo_plot"]["host"], farm["contact_name"])
+		self.assertFalse(api.list_records("demo_cycles", parent=saved["name"])["can_create"])
+		boundary = json.dumps({"type": "FeatureCollection", "features": [{
+			"type": "Feature", "properties": {"capture_method": "drawn"},
+			"geometry": {"type": "Polygon", "coordinates": [[
+				[32, 1], [32.001, 1], [32.001, 1.001], [32, 1],
+			]]},
+		}]})
+		result = api.save_demo_plot_survey(**args, plot=saved["name"], expected_modified=detail["modified"],
+			boundary=boundary)
+		self.assertGreater(result["area_acres"], 0)
+		self.assertEqual(api.list_records(kind, q=token, status="Unmapped")["rows"], [])
+		self.assertEqual(api.list_records(kind, q=farm["contact_name"], status="Ready for planting")["rows"][0]["name"],
+			saved["name"])
+		page = offline.page(**args, kind=kind)
+		row = next(row for row in page["rows"] if row["summary"]["name"] == saved["name"])
+		self.assertEqual(row["summary"]["status"], "Ready for planting")
+		self.assertEqual(row["detail"]["demo_plot_stage"], "ready")
+		self.assertFalse(row["detail"]["related"])
+		self.assertEqual(frappe.db.count("Field Sales Report", {"subject": farm["plot_name"]}), 0)
+		legacy = api.create_record(**args, kind="demo_farms", mutation_id=str(uuid4()), payload={
+			"subject": farm["plot_name"], "contact_name": farm["contact_name"], "location": farm["location"],
+			"activity_date": frappe.utils.nowdate(), "notes": "Trial",
+		})
+		linked = api.create_record(**args, kind=kind, mutation_id=str(uuid4()), payload={
+			"plot_name": "Old plot " + token, "farm": legacy["name"], "boundary": boundary,
+		})
+		self.assertEqual(api.record_detail(kind, linked["name"])["demo_plot"]["host"], farm["contact_name"])
+		self.assertEqual(len(api.list_records(kind, q=token)["rows"]), 2)
+		self.assertEqual(len(api.list_records(kind, parent=legacy["name"])["rows"]), 1)
+		desk = frappe.get_doc({"doctype": "Field Sales Demo Plot", **farm,
+			"company": args["company"], "territory": args["territory"]}).insert()
+		self.assertEqual(api.record_detail(kind, desk.name)["status"], "Unmapped")
+		with self.assertRaises(frappe.PermissionError):
+			frappe.get_doc({"doctype": "Field Sales Demo Plot", **farm,
+				"company": args["company"], "territory": "Out of scope"}).insert()
+		frappe.db.rollback()
+		frappe.set_user("Administrator")
+		self.assertFalse(frappe.db.exists("Field Sales Demo Plot", saved["name"]))
+
+	def _check_order(self, args):
+		from frappe.utils import add_days, nowdate
+
+		from fieldsales.field_sales import capture
+
+		user = frappe.session.user
 		forms = offline.forms(**args)["forms"]
 		self.assertTrue({"customers", "outlets", "orders"} <= forms.keys())
 		self.assertNotIn("demo_cycles", forms)

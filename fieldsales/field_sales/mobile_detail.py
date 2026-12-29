@@ -94,10 +94,9 @@ class RecordDetails:
 			if kind == "demo_farms":
 				result["demo_farm_workflow"] = {"can_record_plot": can_create(RECORDS["demo_plots"], self.scope)}
 			else:
-				from fieldsales.field_sales.demo_surveys import plot_cycle_setup_stage, survey_details
+				from fieldsales.field_sales.demo_surveys import survey_details
 
 				result["demo_plot"] = survey_details(doc)
-				result["demo_plot_stage"] = plot_cycle_setup_stage(doc)
 			return result
 		if kind == "demo_cycles":
 			from fieldsales.field_sales.demo_planning import cycle_details

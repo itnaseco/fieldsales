@@ -5,6 +5,8 @@
  "engine": "InnoDB",
  "field_order": [
   "plot_name",
+  "contact_name",
+  "location",
   "farm",
   "boundary",
   "area_m2",
@@ -18,17 +20,32 @@
   {
    "fieldname": "plot_name",
    "fieldtype": "Data",
-   "label": "Plot Name",
+   "label": "Farm / Plot Name",
    "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "contact_name",
+   "fieldtype": "Data",
+   "label": "Host",
+   "mandatory_depends_on": "eval:!doc.farm",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Data",
+   "label": "Location or GPS Pin",
+   "mandatory_depends_on": "eval:!doc.farm",
    "in_list_view": 1
   },
   {
    "fieldname": "farm",
    "fieldtype": "Link",
-   "label": "Demo Farm",
+   "label": "Previous Farm Registration",
    "options": "Field Sales Report",
-   "reqd": 1,
-   "in_list_view": 1
+   "no_copy": 1,
+   "depends_on": "eval:!!doc.farm",
+   "read_only": 1
   },
   {
    "fieldname": "boundary",

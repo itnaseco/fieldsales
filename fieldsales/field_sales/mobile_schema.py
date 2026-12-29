@@ -59,7 +59,8 @@ RECORDS = {
 		F("notes", True, "Activities and follow-up"), PHOTO,
 	),
 	"demo_plots": Record("Field Sales Demo Plot", "plot_name", (
-		F("plot_name", True), F("farm", True), F("boundary", True, kind="boundary"),
+		F("plot_name", True, "Farm name"), F("contact_name", True, "Host"),
+		F("location", True, "Location or GPS pin"), F("farm"), F("boundary", kind="boundary"),
 	)),
 	"demo_cycles": Record("Field Sales Demo Cycle", "cycle_name", (
 		F("cycle_name", True), F("plot", True), F("recipe", True),

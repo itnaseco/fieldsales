@@ -51,7 +51,7 @@
    "doc_view": "List"
   },
   {
-   "label": "Demo Plots",
+   "label": "Demo Farms (Plots)",
    "link_to": "Field Sales Demo Plot",
    "type": "DocType",
    "doc_view": "List"
@@ -63,7 +63,7 @@
    "doc_view": "List"
   },
   {
-   "label": "Demo Farms",
+   "label": "Previous Farm Registrations",
    "link_to": "Field Sales Report",
    "type": "DocType",
    "doc_view": "List",
@@ -87,7 +87,7 @@
    "format": "{}"
   }
  ],
- "content": "[{\"id\":\"fieldsales_operations-1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customer Visits\",\"col\":6}},{\"id\":\"fieldsales_operations-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Field Reports\",\"col\":6}},{\"id\":\"fieldsales_operations-3\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Field Marketing</b></span>\",\"col\":12}},{\"id\":\"field-sales-event\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Field Events & Training\",\"col\":4}},{\"id\":\"field-sales-demo-plot\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Demo Plots\",\"col\":4}},{\"id\":\"field-sales-demo-cycle\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Demo Cycles\",\"col\":4}},{\"id\":\"farms\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Demo Farms\",\"col\":4}},{\"id\":\"observations\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Demo Farm Observations\",\"col\":4}},{\"id\":\"participations\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Event Participation\",\"col\":4}},{\"id\":\"fieldsales_operations-7\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Navigation</b></span>\",\"col\":12}},{\"id\":\"fieldsales_operations-8\",\"type\":\"card\",\"data\":{\"card_name\":\"Field Records\",\"col\":4}},{\"id\":\"events-&-training\",\"type\":\"card\",\"data\":{\"card_name\":\"Events & Training\",\"col\":4}},{\"id\":\"demo-planning\",\"type\":\"card\",\"data\":{\"card_name\":\"Demo Planning\",\"col\":4}}]",
+ "content": "[{\"id\":\"fieldsales_operations-1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customer Visits\",\"col\":6}},{\"id\":\"fieldsales_operations-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Field Reports\",\"col\":6}},{\"id\":\"fieldsales_operations-3\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Field Marketing</b></span>\",\"col\":12}},{\"id\":\"field-sales-event\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Field Events & Training\",\"col\":4}},{\"id\":\"field-sales-demo-plot\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Demo Farms (Plots)\",\"col\":4}},{\"id\":\"field-sales-demo-cycle\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Demo Cycles\",\"col\":4}},{\"id\":\"farms\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Previous Farm Registrations\",\"col\":4}},{\"id\":\"observations\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Demo Farm Observations\",\"col\":4}},{\"id\":\"participations\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Event Participation\",\"col\":4}},{\"id\":\"fieldsales_operations-7\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Navigation</b></span>\",\"col\":12}},{\"id\":\"fieldsales_operations-8\",\"type\":\"card\",\"data\":{\"card_name\":\"Field Records\",\"col\":4}},{\"id\":\"events-&-training\",\"type\":\"card\",\"data\":{\"card_name\":\"Events & Training\",\"col\":4}},{\"id\":\"demo-planning\",\"type\":\"card\",\"data\":{\"card_name\":\"Demo Planning\",\"col\":4}}]",
  "icon": "map",
  "links": [
   {
@@ -143,7 +143,7 @@
   },
   {
    "type": "Link",
-   "label": "Demo Plots",
+   "label": "Demo Farms (Plots)",
    "link_to": "Field Sales Demo Plot",
    "link_type": "DocType"
   },

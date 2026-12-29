@@ -7,6 +7,7 @@ from frappe.utils import nowdate
 
 from fieldsales.field_sales import capture
 from fieldsales.field_sales.activity_access import CYCLE, EVENT, PLOT, require_cycle_officer, validate_parent
+from fieldsales.field_sales.demo_surveys import STAGE_LABELS, plot_cycle_setup_stage, plot_stages
 from fieldsales.field_sales.mobile_fields import prepare_values
 from fieldsales.field_sales.mobile_images import decode_photo
 from fieldsales.field_sales.mobile_native import build_document
@@ -48,9 +49,10 @@ def list_records(kind, record, scope, policy, start, *, parent_filter=None, list
 		rows = read(doctype, filters=filters, **query)
 		has_next = len(rows) > PAGE
 	page = rows[:PAGE]
+	stages = plot_stages(page, scope) if doctype == PLOT else {}
 	distance_targets = outlet_distance_targets(kind, [row.name for row in page], scope, policy)
 	return {
-		"rows": [{**record_summary(record, row), **distance_targets.get(row.name, {})} for row in page],
+		"rows": [{**record_summary(record, row, stage=stages.get(row.name)), **distance_targets.get(row.name, {})} for row in page],
 		"can_create": creatable,
 		"next_start": start + PAGE if has_next else None,
 	}
@@ -78,6 +80,7 @@ def summary_fields(kind, record):
 	if frappe.get_meta(record.doctype).is_submittable:
 		fields.append("docstatus")
 	extras = {
+		"demo_plots": ["area_m2", "area_acres", "contact_name", "location", "company", "territory"],
 		"stock": ["warehouse", "actual_qty", "stock_uom"],
 		"commissions": ["incentive_amount", "currency", "salary_component"],
 	}.get(kind, [])
@@ -195,8 +198,15 @@ def _replay(receipt, record, scope, actor, fingerprint):
 	return record_summary(record, doc)
 
 
-def record_summary(record, doc):
+def record_summary(record, doc, *, stage=None):
 	title = doc.get(record.title) or doc.name
+	if record.doctype == PLOT:
+		stage = stage or plot_cycle_setup_stage(doc)
+		return {
+			"name": doc.name, "title": str(title), "modified": str(doc.modified),
+			"status": STAGE_LABELS[stage], "demo_plot_stage": stage, "area_acres": doc.area_acres,
+			"location": doc.location, "contact_name": doc.contact_name,
+		}
 	if record.doctype == "Bin":
 		status = f"{doc.actual_qty:g} {doc.stock_uom or ''} · {doc.warehouse}"
 	elif record.doctype == "Employee Incentive":

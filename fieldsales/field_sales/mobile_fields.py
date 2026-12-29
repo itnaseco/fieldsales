@@ -123,6 +123,12 @@ def prepare_values(record, payload, scope, policy):
 	if record.doctype == "Sales Order":
 		payload = _normalize_shipping_outlet(payload)
 	fields = {field.key: field for field in record.fields}
+	if record.doctype == PLOT and isinstance(payload.get("farm"), str) and payload["farm"].strip():
+		# Older devices and saved registrations supply these through the linked report.
+		from dataclasses import replace
+
+		for key in ("contact_name", "location"):
+			fields[key] = replace(fields[key], required=False)
 	allowed = set(fields) | ({record.line_table} if record.line_table else set())
 	if record.doctype == "Address":
 		allowed.add(OUTLET_GPS)

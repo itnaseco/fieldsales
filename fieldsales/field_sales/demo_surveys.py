@@ -25,26 +25,48 @@ def require_survey_farm(scope, name):
 
 def survey_details(plot):
 	scope = frappe._dict(company=plot.company, territory=plot.territory)
-	farm_name = frappe.db.get_value(REPORT, {"name": plot.farm, **scope, "report_type": "Demo Farm"}, "subject")
+	legacy = frappe.db.get_value(
+		REPORT, {"name": plot.farm, **survey_farm_filters(scope)},
+		["subject", "contact_name", "location"], as_dict=True,
+	) if plot.farm else None
 	return {
 		"plot": plot.name, "plot_name": plot.plot_name, "farm": plot.farm,
-		"farm_name": farm_name or plot.farm, "current_boundary": plot.boundary,
-		"area_acres": plot.area_acres, "revision": plot.boundary_revision or 0,
-		"modified": str(plot.modified),
-		"can_map": plot.owner == frappe.session.user and bool(
-			frappe.db.exists(REPORT, {"name": plot.farm, **survey_farm_filters(scope)})),
+		"farm_name": legacy.subject if legacy else plot.plot_name,
+		"host": plot.contact_name or (legacy.contact_name if legacy else None),
+		"location": plot.location or (legacy.location if legacy else None),
+		"current_boundary": plot.boundary, "area_acres": plot.area_acres,
+		"revision": plot.boundary_revision or 0, "modified": str(plot.modified),
+		"can_map": plot.owner == frappe.session.user and (not plot.farm or bool(legacy)),
 	}
 
 
+STAGE_LABELS = {
+	"unmapped": "Unmapped", "ready": "Ready for planting", "draft": "Planning",
+	"active": "Active", "completed": "Completed",
+}
+
+
+def plot_stages(plots, scope):
+	"""Return plot-level state only. Cycle identities and details retain officer permissions."""
+	stages = {plot.name: "ready" if (plot.area_m2 or 0) > 0 else "unmapped" for plot in plots}
+	mapped = [name for name, stage in stages.items() if stage == "ready"]
+	if not mapped:
+		return stages
+	priority = {"ready": 0, "completed": 1, "draft": 2, "active": 3}
+	by_status = {"Approved": "active", "In Progress": "active", "Draft": "draft", "Closed": "completed"}
+	for row in frappe.get_all(
+		CYCLE, filters={**scope, "plot": ["in", mapped], "status": ["in", list(by_status)]},
+		fields=["plot", "status"], distinct=True, order_by="plot asc",
+	):
+		stage = by_status[row.status]
+		if priority[stage] > priority[stages[row.plot]]:
+			stages[row.plot] = stage
+	return stages
+
+
 def plot_cycle_setup_stage(plot):
-	if not plot.boundary or not plot.area_m2:
-		return "unmapped"
-	filters = {"plot": plot.name, "company": plot.company, "territory": plot.territory}
-	if frappe.db.exists(CYCLE, {**filters, "status": ["in", ["Approved", "In Progress"]]}):
-		return "active"
-	if frappe.db.exists(CYCLE, {**filters, "status": "Draft"}):
-		return "draft"
-	return "ready"
+	scope = {"company": plot.company, "territory": plot.territory}
+	return plot_stages([plot], scope)[plot.name]
 
 
 def update_survey_boundary(name, scope, expected_modified, boundary):
@@ -52,6 +74,7 @@ def update_survey_boundary(name, scope, expected_modified, boundary):
 
 	plot = frappe.get_doc(PLOT, name, for_update=True)
 	require_owner(plot, scope)
-	require_survey_farm(scope, plot.farm)
+	if plot.farm:
+		require_survey_farm(scope, plot.farm)
 	save_measured_boundary(plot, expected_modified, boundary)
 	return survey_details(plot)

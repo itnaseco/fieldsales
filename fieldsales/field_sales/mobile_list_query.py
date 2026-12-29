@@ -2,6 +2,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, now_datetime
 
+from fieldsales.field_sales.demo_surveys import STAGE_LABELS, plot_stages
 from fieldsales.field_sales.mobile_scope import permitted_warehouses
 
 
@@ -18,6 +19,7 @@ SEARCH_FIELDS = {
 	"field_events": ("event_type", "venue"),
 	"events": ("event_type", "location"),
 	"demo_farms": ("location", "contact_name"),
+	"demo_plots": ("location", "contact_name"),
 	"demo_cycles": ("planned_crop", "planned_variety"),
 	"stock": ("warehouse",),
 	"stock_handovers": ("item", "warehouse", "reference"),
@@ -48,6 +50,8 @@ class RecordListQuery:
 		status_field = meta.get_field(record.status) if record.status else None
 		synthetic = kind in ("attendance_requests", "commissions")
 		statuses = list(DRAFT_STATUSES) if synthetic else _choices(status_field)
+		if kind == "demo_plots":
+			statuses = list(STAGE_LABELS.values())
 		category_field = meta.get_field(CATEGORIES.get(kind, ""))
 		categories = sorted(permitted_warehouses(scope)) if kind == "stock" else _choices(category_field)
 		self.options = {
@@ -59,8 +63,15 @@ class RecordListQuery:
 		if status:
 			if status not in statuses:
 				frappe.throw(_("Unknown record status."))
-			field = "docstatus" if synthetic else record.status
-			self.conditions.append([field, "=", DRAFT_STATUSES[status] if synthetic else status])
+			if kind == "demo_plots":
+				# Match before pagination and retain the ordinary permission-aware list query.
+				plots = frappe.get_list(record.doctype, filters=dict(scope), fields=["name", "area_m2"], limit=0)
+				stages = plot_stages(plots, scope)
+				self.conditions.append(["name", "in", [key for key, stage in stages.items()
+					if STAGE_LABELS[stage] == status]])
+			else:
+				field = "docstatus" if synthetic else record.status
+				self.conditions.append([field, "=", DRAFT_STATUSES[status] if synthetic else status])
 		if category:
 			if category not in categories:
 				frappe.throw(_("Unknown filter value."))

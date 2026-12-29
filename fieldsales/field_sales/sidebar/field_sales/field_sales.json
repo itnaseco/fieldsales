@@ -207,7 +207,7 @@
   },
   {
    "type": "Link",
-   "label": "Demo Plots",
+   "label": "Demo Farms (Plots)",
    "link_type": "DocType",
    "link_to": "Field Sales Demo Plot",
    "icon": "list",

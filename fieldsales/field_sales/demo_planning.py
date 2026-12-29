@@ -23,20 +23,26 @@ PLAN_FIELDS = ("plot", "recipe", "planting_date", "planned_area_acres", "company
 
 class FieldSalesDemoPlot(Document):
 	def before_insert(self):
-		if self.flags.fieldsales_plot_survey:
+		from fieldsales.field_sales.activity_access import can_configure_demo
+
+		if self.flags.fieldsales_plot_survey or not can_configure_demo(self):
 			from fieldsales.field_sales.access import require_officer
 			from fieldsales.field_sales.demo_surveys import require_survey_farm
 
 			scope, _ = require_officer()
-			require_survey_farm(scope, self.farm)
-			if (self.company, self.territory) != (scope.company, scope.territory) or not self.boundary:
-				frappe.throw(_("A plot survey needs a boundary and a farm in your Field Sales scope."))
-		else:
-			require_demo_configuration(self)
+			if self.farm:
+				if not self.flags.fieldsales_plot_survey:
+					frappe.throw(_("Link previous registrations through the mobile survey."), frappe.PermissionError)
+				require_survey_farm(scope, self.farm)
+			if (self.company, self.territory) != (scope.company, scope.territory):
+				frappe.throw(_("This plot is outside your Field Sales scope."), frappe.PermissionError)
 
 	def validate(self):
-		validate_parent(self, REPORT, self.farm, demo_farm=True,
-			check_read=not (self.flags.fieldsales_boundary_capture or self.flags.fieldsales_plot_survey))
+		if self.farm:
+			validate_parent(self, REPORT, self.farm, demo_farm=True,
+				check_read=not (self.flags.fieldsales_boundary_capture or self.flags.fieldsales_plot_survey))
+		elif not all((self.get(key) or "").strip() for key in ("plot_name", "contact_name", "location")):
+			frappe.throw(_("Enter the demo farm name, host and location."))
 		prior = self.get_doc_before_save()
 		if prior and any(self.get(key) != prior.get(key) for key in ("farm", "company", "territory", "external_id")):
 			frappe.throw(_("The plot's farm, scope and reference are fixed."))
@@ -234,13 +240,11 @@ def cycle_details(doc):
 
 
 def plot_details(cycle):
+	from fieldsales.field_sales.demo_surveys import survey_details
+
 	plot = validate_parent(cycle, PLOT, cycle.plot, check_read=False)
-	farm = validate_parent(cycle, REPORT, plot.farm, demo_farm=True, check_read=False)
 	return {
-		"plot": plot.name, "plot_name": plot.plot_name, "farm": farm.name,
-		"farm_name": farm.subject, "host": farm.contact_name, "location": farm.location,
-		"current_boundary": plot.boundary, "area_acres": plot.area_acres,
-		"revision": plot.boundary_revision or 0, "modified": str(plot.modified),
+		**survey_details(plot),
 		"approved_boundary": cycle.boundary_snapshot if cycle.status != "Draft" else None,
 		"approved_revision": cycle.boundary_revision if cycle.status != "Draft" else None,
 		"can_map": cycle.assigned_officer == frappe.session.user and cycle.status in ("Draft", "Approved", "In Progress"),

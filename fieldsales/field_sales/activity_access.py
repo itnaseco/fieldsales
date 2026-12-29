@@ -35,8 +35,9 @@ def activity_permission(doc, user=None, ptype=None):
 		return (ptype == "create" and OFFICER in roles and doc.owner == user) or (
 			ptype in ("write", "create") and REVIEWER in roles
 		)
-	if doc.doctype == PLOT and ptype == "create" and doc.flags.fieldsales_plot_survey:
-		return OFFICER in roles and doc.owner == user
+	if doc.doctype == PLOT and ptype == "create" and OFFICER in roles and doc.owner == user:
+		if doc.flags.fieldsales_plot_survey or not doc.farm:
+			return True
 	if doc.doctype == RECIPE:
 		return ptype in ("write", "create") and AGRONOMY in roles
 	return ptype in ("write", "create") and AGRONOMY in roles
