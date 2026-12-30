@@ -9,29 +9,11 @@
  "items": [
   {
    "type": "Link",
-   "label": "Overview",
+   "label": "Home",
    "link_type": "Workspace",
    "link_to": "FieldSales",
-   "icon": "home",
+   "icon": "house",
    "child": 0,
-   "is_default_module": 0
-  },
-  {
-   "type": "Section Break",
-   "label": "Customers",
-   "icon": "users",
-   "child": 0,
-   "indent": 1,
-   "collapsible": 1,
-   "keep_closed": 0
-  },
-  {
-   "type": "Link",
-   "label": "Customer Desk",
-   "link_type": "Workspace",
-   "link_to": "FieldSales Customers",
-   "icon": "users",
-   "child": 1,
    "is_default_module": 0
   },
   {
@@ -39,9 +21,45 @@
    "label": "Customers",
    "link_type": "DocType",
    "link_to": "Customer",
-   "icon": "list",
-   "child": 1,
+   "icon": "user-round",
+   "child": 0,
    "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Sales Orders",
+   "link_type": "DocType",
+   "link_to": "Sales Order",
+   "icon": "shopping-cart",
+   "child": 0,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Point of Sale",
+   "link_type": "Page",
+   "link_to": "point-of-sale",
+   "icon": "monitor",
+   "child": 0,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Customer Visits",
+   "link_type": "DocType",
+   "link_to": "Field Sales Visit",
+   "icon": "map-pin",
+   "child": 0,
+   "is_default_module": 1
+  },
+  {
+   "type": "Section Break",
+   "label": "Customer Records",
+   "icon": "contact",
+   "child": 0,
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 1
   },
   {
    "type": "Link",
@@ -71,40 +89,22 @@
    "is_default_module": 0
   },
   {
-   "type": "Section Break",
-   "label": "Sales & POS",
-   "icon": "shopping-cart",
-   "child": 0,
-   "indent": 1,
-   "collapsible": 1,
-   "keep_closed": 0
-  },
-  {
    "type": "Link",
-   "label": "Sales and POS Desk",
-   "link_type": "Workspace",
-   "link_to": "FieldSales Sales and POS",
-   "icon": "shopping-cart",
-   "child": 1,
-   "is_default_module": 0
-  },
-  {
-   "type": "Link",
-   "label": "Sales Orders",
+   "label": "Territories",
    "link_type": "DocType",
-   "link_to": "Sales Order",
+   "link_to": "Territory",
    "icon": "list",
    "child": 1,
    "is_default_module": 0
   },
   {
-   "type": "Link",
-   "label": "Point of Sale",
-   "link_type": "Page",
-   "link_to": "point-of-sale",
-   "icon": "dashboard",
-   "child": 1,
-   "is_default_module": 0
+   "type": "Section Break",
+   "label": "Sales & Payments",
+   "icon": "receipt-text",
+   "child": 0,
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 1
   },
   {
    "type": "Link",
@@ -117,9 +117,56 @@
   },
   {
    "type": "Link",
+   "label": "Sales via POS",
+   "link_type": "DocType",
+   "link_to": "Sales Invoice",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0,
+   "filters": "[[\"Sales Invoice\",\"is_created_using_pos\",\"=\",1]]"
+  },
+  {
+   "type": "Link",
    "label": "Payment Entries",
    "link_type": "DocType",
    "link_to": "Payment Entry",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
+   "label": "Collections",
+   "link_type": "DocType",
+   "link_to": "Field Sales Report",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0,
+   "filters": "[[\"Field Sales Report\",\"report_type\",\"=\",\"Collection\"]]"
+  },
+  {
+   "type": "Link",
+   "label": "Modes of Payment",
+   "link_type": "DocType",
+   "link_to": "Mode of Payment",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Section Break",
+   "label": "POS Management",
+   "icon": "store",
+   "child": 0,
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 1
+  },
+  {
+   "type": "Link",
+   "label": "POS Opening Entries",
+   "link_type": "DocType",
+   "link_to": "POS Opening Entry",
    "icon": "list",
    "child": 1,
    "is_default_module": 0
@@ -135,15 +182,6 @@
   },
   {
    "type": "Link",
-   "label": "POS Opening Entries",
-   "link_type": "DocType",
-   "link_to": "POS Opening Entry",
-   "icon": "list",
-   "child": 1,
-   "is_default_module": 0
-  },
-  {
-   "type": "Link",
    "label": "POS Closing Entries",
    "link_type": "DocType",
    "link_to": "POS Closing Entry",
@@ -152,31 +190,31 @@
    "is_default_module": 0
   },
   {
-   "type": "Section Break",
-   "label": "Field Activity",
-   "icon": "map",
-   "child": 0,
-   "indent": 1,
-   "collapsible": 1,
-   "keep_closed": 1
-  },
-  {
    "type": "Link",
-   "label": "Operations",
-   "link_type": "Workspace",
-   "link_to": "FieldSales Operations",
-   "icon": "map",
+   "label": "POS Profiles",
+   "link_type": "DocType",
+   "link_to": "POS Profile",
+   "icon": "list",
    "child": 1,
    "is_default_module": 0
   },
   {
    "type": "Link",
-   "label": "Customer Visits",
+   "label": "POS Settings",
    "link_type": "DocType",
-   "link_to": "Field Sales Visit",
+   "link_to": "POS Settings",
    "icon": "list",
    "child": 1,
-   "is_default_module": 1
+   "is_default_module": 0
+  },
+  {
+   "type": "Section Break",
+   "label": "Field Activity",
+   "icon": "calendar-days",
+   "child": 0,
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 1
   },
   {
    "type": "Link",
@@ -198,6 +236,16 @@
   },
   {
    "type": "Link",
+   "label": "Event Participation",
+   "link_type": "DocType",
+   "link_to": "Field Sales Report",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0,
+   "filters": "[[\"Field Sales Report\", \"report_type\", \"=\", \"Event Participation\"]]"
+  },
+  {
+   "type": "Link",
    "label": "Event Evidence",
    "link_type": "DocType",
    "link_to": "Field Sales Event Evidence",
@@ -206,8 +254,17 @@
    "is_default_module": 1
   },
   {
+   "type": "Section Break",
+   "label": "Demo Farms",
+   "icon": "sprout",
+   "child": 0,
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 1
+  },
+  {
    "type": "Link",
-   "label": "Demo Farms (Plots)",
+   "label": "Demo Plots",
    "link_type": "DocType",
    "link_to": "Field Sales Demo Plot",
    "icon": "list",
@@ -216,7 +273,7 @@
   },
   {
    "type": "Link",
-   "label": "Demo Cycles",
+   "label": "Crop Cycles",
    "link_type": "DocType",
    "link_to": "Field Sales Demo Cycle",
    "icon": "list",
@@ -225,7 +282,17 @@
   },
   {
    "type": "Link",
-   "label": "Demo Recipes",
+   "label": "Farm Observations",
+   "link_type": "DocType",
+   "link_to": "Field Sales Report",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0,
+   "filters": "[[\"Field Sales Report\", \"report_type\", \"=\", \"Demo Observation\"]]"
+  },
+  {
+   "type": "Link",
+   "label": "Crop Recipes",
    "link_type": "DocType",
    "link_to": "Field Sales Demo Recipe",
    "icon": "list",
@@ -233,9 +300,19 @@
    "is_default_module": 1
   },
   {
+   "type": "Link",
+   "label": "Previous Registrations",
+   "link_type": "DocType",
+   "link_to": "Field Sales Report",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0,
+   "filters": "[[\"Field Sales Report\", \"report_type\", \"=\", \"Demo Farm\"]]"
+  },
+  {
    "type": "Section Break",
    "label": "Stock & Delivery",
-   "icon": "stock",
+   "icon": "truck",
    "child": 0,
    "indent": 1,
    "collapsible": 1,
@@ -243,19 +320,39 @@
   },
   {
    "type": "Link",
-   "label": "Stock and Delivery Desk",
-   "link_type": "Workspace",
-   "link_to": "FieldSales Stock and Delivery",
-   "icon": "stock",
+   "label": "Delivery Notes",
+   "link_type": "DocType",
+   "link_to": "Delivery Note",
+   "icon": "list",
    "child": 1,
    "is_default_module": 0
   },
   {
    "type": "Link",
-   "label": "Delivery Notes",
+   "label": "Delivery Proofs",
    "link_type": "DocType",
-   "link_to": "Delivery Note",
+   "link_to": "Field Sales Report",
    "icon": "list",
+   "child": 1,
+   "is_default_module": 0,
+   "filters": "[[\"Field Sales Report\",\"report_type\",\"=\",\"Delivery Proof\"]]"
+  },
+  {
+   "type": "Link",
+   "label": "Returns & Discrepancies",
+   "link_type": "DocType",
+   "link_to": "Field Sales Report",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0,
+   "filters": "[[\"Field Sales Report\",\"report_type\",\"=\",\"Return or Discrepancy\"]]"
+  },
+  {
+   "type": "Link",
+   "label": "Stock Balance",
+   "link_type": "Report",
+   "link_to": "Stock Balance",
+   "icon": "dashboard",
    "child": 1,
    "is_default_module": 0
   },
@@ -270,19 +367,30 @@
   },
   {
    "type": "Link",
+   "label": "Stock Handovers",
+   "link_type": "DocType",
+   "link_to": "Field Sales Report",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0,
+   "filters": "[[\"Field Sales Report\",\"report_type\",\"=\",\"Stock Handover\"]]"
+  },
+  {
+   "type": "Link",
+   "label": "Stock Counts",
+   "link_type": "DocType",
+   "link_to": "Field Sales Report",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0,
+   "filters": "[[\"Field Sales Report\",\"report_type\",\"=\",\"Stock Count\"]]"
+  },
+  {
+   "type": "Link",
    "label": "Stock Reconciliations",
    "link_type": "DocType",
    "link_to": "Stock Reconciliation",
    "icon": "list",
-   "child": 1,
-   "is_default_module": 0
-  },
-  {
-   "type": "Link",
-   "label": "Stock Balance",
-   "link_type": "Report",
-   "link_to": "Stock Balance",
-   "icon": "dashboard",
    "child": 1,
    "is_default_module": 0
   },
@@ -307,20 +415,11 @@
   {
    "type": "Section Break",
    "label": "Quality",
-   "icon": "quality",
+   "icon": "clipboard-check",
    "child": 0,
    "indent": 1,
    "collapsible": 1,
    "keep_closed": 1
-  },
-  {
-   "type": "Link",
-   "label": "Quality Review",
-   "link_type": "Workspace",
-   "link_to": "FieldSales Quality",
-   "icon": "quality",
-   "child": 1,
-   "is_default_module": 0
   },
   {
    "type": "Link",
@@ -344,20 +443,11 @@
   {
    "type": "Section Break",
    "label": "People",
-   "icon": "organization",
+   "icon": "users",
    "child": 0,
    "indent": 1,
    "collapsible": 1,
    "keep_closed": 1
-  },
-  {
-   "type": "Link",
-   "label": "People Desk",
-   "link_type": "Workspace",
-   "link_to": "FieldSales People",
-   "icon": "organization",
-   "child": 1,
-   "is_default_module": 0
   },
   {
    "type": "Link",
@@ -433,48 +523,12 @@
   },
   {
    "type": "Section Break",
-   "label": "Setup & Records",
-   "icon": "settings",
+   "label": "Items & Pricing",
+   "icon": "package",
    "child": 0,
    "indent": 1,
    "collapsible": 1,
    "keep_closed": 1
-  },
-  {
-   "type": "Link",
-   "label": "FieldSales Setup",
-   "link_type": "Workspace",
-   "link_to": "FieldSales Setup",
-   "icon": "settings",
-   "child": 1,
-   "is_default_module": 0
-  },
-  {
-   "type": "Link",
-   "label": "POS Profiles",
-   "link_type": "DocType",
-   "link_to": "POS Profile",
-   "icon": "list",
-   "child": 1,
-   "is_default_module": 0
-  },
-  {
-   "type": "Link",
-   "label": "POS Settings",
-   "link_type": "DocType",
-   "link_to": "POS Settings",
-   "icon": "list",
-   "child": 1,
-   "is_default_module": 0
-  },
-  {
-   "type": "Link",
-   "label": "Modes of Payment",
-   "link_type": "DocType",
-   "link_to": "Mode of Payment",
-   "icon": "list",
-   "child": 1,
-   "is_default_module": 0
   },
   {
    "type": "Link",
@@ -513,13 +567,13 @@
    "is_default_module": 0
   },
   {
-   "type": "Link",
-   "label": "Territories",
-   "link_type": "DocType",
-   "link_to": "Territory",
-   "icon": "list",
-   "child": 1,
-   "is_default_module": 0
+   "type": "Section Break",
+   "label": "Administration",
+   "icon": "settings",
+   "child": 0,
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 1
   },
   {
    "type": "Link",
@@ -541,7 +595,7 @@
   },
   {
    "type": "Link",
-   "label": "Legacy Field Assignments",
+   "label": "Legacy Assignments",
    "link_type": "DocType",
    "link_to": "Field Sales Assignment",
    "icon": "list",
@@ -556,6 +610,16 @@
    "icon": "list",
    "child": 1,
    "is_default_module": 1
+  },
+  {
+   "type": "Link",
+   "label": "Legacy Bank Receipts",
+   "link_type": "DocType",
+   "link_to": "Field Sales Report",
+   "icon": "list",
+   "child": 1,
+   "is_default_module": 0,
+   "filters": "[[\"Field Sales Report\",\"report_type\",\"=\",\"Bank Payment Evidence\"]]"
   }
  ]
 }
