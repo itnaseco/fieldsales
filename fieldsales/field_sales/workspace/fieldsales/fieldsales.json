@@ -57,9 +57,16 @@
    "link_to": "Field Sales Report",
    "type": "DocType",
    "doc_view": "List"
+  },
+  {
+   "label": "Customer Complaints",
+   "link_to": "Issue",
+   "type": "DocType",
+   "doc_view": "List",
+   "stats_filter": "[[\"Issue\",\"custom_fs_complaint\",\"=\",1]]"
   }
  ],
- "content": "[{\"id\":\"fieldsales-1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customers\",\"col\":3}},{\"id\":\"fieldsales-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sales Orders\",\"col\":3}},{\"id\":\"fieldsales-3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Point of Sale\",\"col\":3}},{\"id\":\"fieldsales-4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Field Reports\",\"col\":3}},{\"id\":\"fieldsales-5\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Navigation</b></span>\",\"col\":12}},{\"id\":\"fieldsales-6\",\"type\":\"card\",\"data\":{\"card_name\":\"Customers & Sales\",\"col\":4}},{\"id\":\"fieldsales-7\",\"type\":\"card\",\"data\":{\"card_name\":\"Field Activity & Quality\",\"col\":4}},{\"id\":\"fieldsales-8\",\"type\":\"card\",\"data\":{\"card_name\":\"Stock & People\",\"col\":4}}]",
+ "content": "[{\"id\":\"fieldsales-1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customers\",\"col\":3}},{\"id\":\"fieldsales-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sales Orders\",\"col\":3}},{\"id\":\"fieldsales-3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Point of Sale\",\"col\":3}},{\"id\":\"fieldsales-4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Field Reports\",\"col\":3}},{\"id\":\"fieldsales-cases\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customer Complaints\",\"col\":3}},{\"id\":\"fieldsales-5\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Navigation</b></span>\",\"col\":12}},{\"id\":\"fieldsales-6\",\"type\":\"card\",\"data\":{\"card_name\":\"Customers & Sales\",\"col\":4}},{\"id\":\"fieldsales-7\",\"type\":\"card\",\"data\":{\"card_name\":\"Field Activity & Quality\",\"col\":4}},{\"id\":\"fieldsales-8\",\"type\":\"card\",\"data\":{\"card_name\":\"Stock & People\",\"col\":4}}]",
  "icon": "home",
  "links": [
   {
@@ -106,7 +113,7 @@
   {
    "type": "Card Break",
    "label": "Field Activity & Quality",
-   "link_count": 4,
+   "link_count": 2,
    "hidden": 0
   },
   {
@@ -120,20 +127,6 @@
    "type": "Link",
    "label": "Field Reports",
    "link_to": "Field Sales Report",
-   "link_type": "DocType",
-   "is_query_report": 0
-  },
-  {
-   "type": "Link",
-   "label": "Customer Complaints",
-   "link_to": "Field Sales Complaint",
-   "link_type": "DocType",
-   "is_query_report": 0
-  },
-  {
-   "type": "Link",
-   "label": "Support Issues",
-   "link_to": "Issue",
    "link_type": "DocType",
    "is_query_report": 0
   },

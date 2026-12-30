@@ -12,7 +12,7 @@ from fieldsales.field_sales.customers import check_customer, check_outlet
 
 INTAKE = "Field Sales Customer Intake"
 VISIT = "Field Sales Visit"
-COMPLAINT = "Field Sales Complaint"
+COMPLAINT = "Issue"
 RECEIPT = "Field Sales Sync Receipt"
 KINDS = {"customer_intake": INTAKE, "visit": VISIT, "complaint": COMPLAINT}
 TEXT_FIELDS = {
@@ -34,7 +34,7 @@ def save(assignment, kind, external_id, mutation_id, payload, *, customer_territ
 		encoded = json.dumps([kind, external_id, payload], sort_keys=True, allow_nan=False)
 	except (TypeError, ValueError):
 		frappe.throw(_("Invalid capture data."))
-	if len(encoded) > 32000:
+	if len(encoded) > (5_700_000 if doctype == COMPLAINT else 32000):
 		frappe.throw(_("The capture is too large."))
 	fingerprint = hashlib.sha256(encoded.encode()).hexdigest()
 	data = _validate(doctype, payload)
@@ -46,11 +46,17 @@ def save(assignment, kind, external_id, mutation_id, payload, *, customer_territ
 		}).insert(ignore_permissions=True)
 	except frappe.DuplicateEntryError:
 		frappe.db.rollback(save_point="field_sales_capture")
-		return _replay(assignment, mutation_id, fingerprint)
+		return _replay(assignment, mutation_id, fingerprint, external_id)
 
 	try:
 		if doctype in (VISIT, COMPLAINT):
 			_check_source(assignment, doctype, data, customer_territory)
+		if doctype == COMPLAINT:
+			from fieldsales.field_sales.customer_issues import insert_issue
+
+			issue = insert_issue(assignment, user, external_id, data)
+			frappe.db.set_value(RECEIPT, mutation_id, "target_name", issue.name, update_modified=False)
+			return {"name": external_id, "issue": issue.name, "review_status": issue.status}
 		frappe.get_doc({
 			"doctype": doctype, "external_id": external_id, **assignment, **data,
 		}).insert(ignore_permissions=True)
@@ -69,6 +75,9 @@ def statuses(assignment, references):
 			frappe.throw(_("Invalid capture reference."))
 		doctype = _doctype(reference.get("kind"))
 		name = _uuid(reference.get("name"))
+		if doctype == COMPLAINT:
+			results.append(_issue_status(assignment, name))
+			continue
 		status = frappe.db.get_value(doctype, {
 			"name": name, "owner": frappe.session.user, **assignment,
 		}, "review_status")
@@ -76,7 +85,18 @@ def statuses(assignment, references):
 	return results
 
 
-def _replay(assignment, mutation_id, fingerprint):
+def _issue_status(assignment, external_id, issue=None):
+	from fieldsales.field_sales.customer_issues import mobile_filters
+
+	filters = {**mobile_filters(assignment), "custom_fs_external_id": external_id}
+	if issue:
+		filters["name"] = issue
+	rows = frappe.get_list("Issue", filters=filters, fields=["name", "status"], limit=1)
+	return {"name": external_id, "issue": rows[0].name if rows else None,
+		"review_status": rows[0].status if rows else "Unavailable"}
+
+
+def _replay(assignment, mutation_id, fingerprint, external_id):
 	receipt = frappe.db.get_value(
 		RECEIPT, mutation_id,
 		["actor", "company", "territory", "fingerprint", "target_type", "target_name"],
@@ -86,6 +106,8 @@ def _replay(assignment, mutation_id, fingerprint):
 		frappe.throw(_("This capture is outside your current assignment."), frappe.PermissionError)
 	if receipt.fingerprint != fingerprint:
 		frappe.throw(_("This submission ID has already been used with different data."))
+	if receipt.target_type == COMPLAINT:
+		return _issue_status(assignment, external_id, receipt.target_name)
 	status = frappe.db.get_value(receipt.target_type, receipt.target_name, "review_status", for_update=True)
 	return {"name": receipt.target_name, "review_status": status or "Unavailable"}
 
@@ -96,10 +118,13 @@ def _validate(doctype, payload):
 	values["captured_at_utc"] = _timestamp(payload.get("captured_at_utc"))
 	for key in (LINK_FIELDS if doctype in (VISIT, COMPLAINT) else set()):
 		values[key] = _text(payload, key, 140)
-	select = {INTAKE: "channel", VISIT: "purpose", COMPLAINT: "category"}[doctype]
+	if doctype == COMPLAINT:
+		from fieldsales.field_sales.customer_issues import validate_payload
+
+		return validate_payload(payload, values)
+	select = {INTAKE: "channel", VISIT: "purpose"}[doctype]
 	values[select] = _select(doctype, payload, select)
-	if doctype != COMPLAINT:
-		values.update(_location(doctype, payload))
+	values.update(_location(doctype, payload))
 	if set(payload) - set(values):
 		frappe.throw(_("The capture contains unsupported fields."))
 	for key, value in values.items():

@@ -150,7 +150,7 @@ RECORDS = {
 	"daily_close": Record(REPORT, "subject", status="review_status"),
 	"customer_intakes": Record("Field Sales Customer Intake", "customer_name", status="review_status"),
 	"visits": Record("Field Sales Visit", "outcome", status="review_status"),
-	"complaints": Record("Field Sales Complaint", "reporter_name", status="review_status"),
+	"complaints": Record("Issue", "subject", status="status"),
 	"followups": Record("Field Sales Visit", "next_action", status="review_status"),
 }
 

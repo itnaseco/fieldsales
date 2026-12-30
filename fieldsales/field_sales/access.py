@@ -10,7 +10,6 @@ PILOT = "pilot"
 REVIEW_ROLES = {
 	"Field Sales Customer Intake": REVIEWER,
 	"Field Sales Visit": REVIEWER,
-	"Field Sales Complaint": QUALITY_REVIEWER,
 }
 
 
@@ -113,10 +112,6 @@ def intake_query(user=None):
 
 def visit_query(user=None):
 	return _query("Field Sales Visit", user)
-
-
-def complaint_query(user=None):
-	return _query("Field Sales Complaint", user)
 
 
 def _query(doctype, user):

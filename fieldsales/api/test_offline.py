@@ -124,6 +124,163 @@ class TestOfflineJourney(TestCase):
 		args = {**scope, "access_policy": policy}
 		return args
 
+	def test_native_issue_capture(self):
+		from fieldsales.api import v1
+
+		args = self._officer()
+		user = frappe.session.user
+		external_id, mutation_id = str(uuid4()), str(uuid4())
+		payload = {"captured_at_utc": "2026-12-01T12:30:00+03:00", "category": "Poor Germination",
+			"reporter_name": "QA farmer", "description": "Poor <em>emergence</em>", "reporter_phone": "0123",
+			"location_status": "GPS", "latitude": 1.2, "longitude": 31.3, "accuracy_m": 6,
+			"products": [{"product_name": "Maize", "batch_reference": "QA-5", "quantity": "2", "uom": "kg"},
+				{"product_name": "Beans"}],
+			"photo": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="}
+
+		def send():
+			return v1.submit_capture(**args, kind="complaint", external_id=external_id,
+				mutation_id=mutation_id, payload=deepcopy(payload))
+
+		result = send()
+		self.assertEqual(send(), result)
+		self.assertEqual(result["name"], external_id)
+		key = result["issue"]
+		self.assertEqual(result["review_status"], "Open")
+		doc = frappe.get_doc("Issue", key)
+		self.assertFalse(doc.customer)
+		self.assertEqual(doc.custom_fs_officer, user)
+		self.assertEqual(str(doc.custom_fs_reported_at), "2026-12-01 09:30:00")
+		self.assertEqual(len(doc.custom_fs_products), 2)
+		self.assertTrue(doc.attachment.startswith("/private/"))
+		self.assertEqual(frappe.db.count("Issue", {"custom_fs_external_id": external_id}), 1)
+		self.assertEqual(frappe.db.count("File", {"attached_to_name": key}), 1)
+		self.assertFalse(doc.has_permission("write"))
+		api = offline.mobile
+		for ref in (key, external_id):
+			detail = api.record_detail("complaints", ref)
+			self.assertEqual(detail["name"], key)
+			self.assertEqual(detail["external_id"], external_id)
+			self.assertEqual(len(detail["lines"]), 2)
+		self.assertEqual(api.list_records("complaints", status="Open", category="Poor Germination")["rows"][0]["name"], key)
+		self.assertEqual(offline.page(**args, kind="complaints")["rows"][0]["detail"]["name"], key)
+		payload["reporter_name"] = "Changed"
+		with self.assertRaises(frappe.ValidationError):
+			send()
+		payload["reporter_name"] = "QA farmer"
+		frappe.set_user("Administrator")
+		other = frappe.get_doc({"doctype": "Issue", "subject": "Ordinary support", "company": args["company"]}).insert()
+		reviewer = frappe.get_doc({
+			"doctype": "User", "email": f"qa-{uuid4().hex[:12]}@example.invalid", "first_name": "QA",
+			"enabled": 1, "send_welcome_email": 0, "user_type": "System User",
+			"roles": [{"role": "Field Sales Quality Reviewer"}],
+		}).insert()
+		frappe.set_user(reviewer.name)
+		scope = frappe._dict(company=args["company"], territory=args["territory"])
+		with patch("fieldsales.field_sales.customer_issues.get_assignment", return_value=scope):
+			self.assertTrue(frappe.get_doc("Issue", key).has_permission("write"))
+			self.assertFalse(frappe.get_doc("Issue", other.name).has_permission("write"))
+			self.assertEqual(frappe.get_list("Issue", filters={"name": key}, pluck="name"), [key])
+			doc = frappe.get_doc(frappe.parse_json(frappe.get_doc("Issue", key).as_json()))
+			doc.status = "Resolved"
+			doc.save()
+			scope.territory = "Out of scope"
+			self.assertFalse(doc.has_permission("read"))
+			self.assertFalse(frappe.get_list("Issue", filters={"name": key}, pluck="name"))
+		frappe.set_user(user)
+		self.assertFalse(other.has_permission("read"))
+		self.assertEqual(send()["review_status"], "Resolved")
+		self.assertEqual(v1.capture_statuses([{"name": external_id, "kind": "complaint"}])[0]["review_status"], "Resolved")
+		self.assertNotIn(other.name, frappe.get_list("Issue", pluck="name"))
+		with self.assertRaises(frappe.PermissionError):
+			api.record_detail("complaints", other.name)
+		frappe.set_user("Administrator")
+		frappe.db.set_value("Issue", key, "custom_fs_officer", "Administrator")
+		frappe.set_user(user)
+		self.assertFalse(frappe.get_list("Issue", filters={"name": key}, pluck="name"))
+		with self.assertRaises(frappe.PermissionError):
+			api.record_detail("complaints", external_id)
+		self.assertEqual(send()["review_status"], "Unavailable")
+		frappe.db.rollback()
+		frappe.set_user("Administrator")
+		self.assertFalse(frappe.db.exists("Issue", key))
+
+	def test_issue_sla_and_assignment(self):
+		from fieldsales.api import v1
+		from frappe.automation.doctype.assignment_rule.assignment_rule import clear_doctype_map
+
+		args = self._officer()
+		user = frappe.session.user
+		frappe.set_user("Administrator")
+		token = uuid4().hex[:10]
+		frappe.db.set_single_value("Support Settings", "track_service_level_agreement", 1)
+		self.addCleanup(frappe.cache.delete_value, "doctypes_with_active_sla")
+		self.addCleanup(clear_doctype_map, "Assignment Rule", "Issue")
+		priority = frappe.db.get_value("Issue Priority", {}, "name")
+		sla = frappe.get_doc({
+			"doctype": "Service Level Agreement", "document_type": "Issue", "enabled": 1,
+			"service_level": token, "condition": "doc.custom_fs_complaint == 1",
+			"default_priority": priority, "holiday_list": frappe.db.get_value("Holiday List", {}, "name"),
+			"apply_sla_for_resolution": 1, "sla_fulfilled_on": [{"status": "Resolved"}, {"status": "Closed"}],
+			"priorities": [{"priority": priority, "default_priority": 1, "response_time": 3600, "resolution_time": 7200}],
+			"support_and_resolution": [{"workday": day, "start_time": "00:00:00", "end_time": "23:59:59"}
+				for day in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")],
+		}).insert()
+		frappe.cache.delete_value("doctypes_with_active_sla")
+		rule = frappe.get_doc({
+			"doctype": "Assignment Rule", "document_type": "Issue", "description": "QA test",
+			"assign_condition": "custom_fs_complaint == 1", "rule": "Round Robin",
+			"assignment_days": [{"day": frappe.utils.get_weekday()}],
+			"users": [{"user": user}],
+		}).insert(set_name="QA-" + token)
+		frappe.set_user(user)
+		result = v1.submit_capture(**args, kind="complaint", external_id=str(uuid4()), mutation_id=str(uuid4()),
+			payload={"captured_at_utc": "2026-12-01T10:00:00Z", "category": "Weevil Infestation",
+				"reporter_name": "QA reporter", "batch_reference": "BATCH-0001", "description": "Damaged seed"})
+		doc = frappe.get_doc("Issue", result["issue"])
+		self.assertEqual(doc.service_level_agreement, sla.name)
+		self.assertTrue(doc.response_by)
+		self.assertTrue(doc.sla_resolution_by)
+		self.assertTrue(frappe.db.exists("ToDo", {"reference_type": "Issue", "reference_name": doc.name,
+			"assignment_rule": rule.name, "allocated_to": user}))
+		frappe.db.rollback()
+		frappe.set_user("Administrator")
+		self.assertFalse(frappe.db.exists("Service Level Agreement", sla.name))
+
+	def test_migrate_complaints_once(self):
+		from fieldsales.patches.native_customer_issues import migrate_rows
+
+		args = self._officer()
+		user = frappe.session.user
+		frappe.set_user("Administrator")
+		ticket = frappe.get_doc({"doctype": "Issue", "subject": "Existing support ticket",
+			"company": args["company"], "status": "On Hold"}).insert()
+		rows = []
+		for status, linked in (("Rejected", None), ("In Review", ticket.name)):
+			key = str(uuid4())
+			rows.append(frappe._dict(name=key, external_id=key, owner=user, company=args["company"],
+				territory=args["territory"], customer=None, captured_at_utc=frappe.utils.now_datetime(),
+				reporter_name="QA", description="Original description", review_notes="Retain this",
+				review_status=status, category="Poor Germination", support_issue=linked))
+		with self.assertRaises(frappe.ValidationError):
+			migrate_rows([rows[1], rows[1]])
+		from fieldsales.field_sales.capture import RECEIPT
+
+		mutation = str(uuid4())
+		frappe.get_doc({"doctype": RECEIPT, "mutation_id": mutation, "actor": user, "fingerprint": "a" * 64,
+			"company": args["company"], "territory": args["territory"], "target_type": "Issue",
+			"target_name": ticket.name}).insert()
+		# Emulate a pre-upgrade sync receipt even after the original DocType has retired.
+		frappe.db.set_value(RECEIPT, mutation, {"target_type": "Field Sales Complaint", "target_name": rows[1].name})
+		migrate_rows(rows)
+		migrate_rows(rows)
+		self.assertEqual(frappe.db.get_value(RECEIPT, mutation, ["target_type", "target_name"]), ("Issue", ticket.name))
+		ticket.reload()
+		self.assertEqual(ticket.status, "On Hold")
+		self.assertEqual(ticket.custom_fs_external_id, rows[1].name)
+		self.assertIn("Retain this", ticket.custom_fs_legacy_review)
+		self.assertEqual(frappe.db.count("Issue", {"custom_fs_external_id": ["in", [r.name for r in rows]]}), 2)
+		self.assertEqual(frappe.db.get_value("Issue", {"custom_fs_external_id": rows[0].name}, "status"), "Closed")
+
 	def test_demo_farms_without_cycles(self):
 		args = self._officer()
 		api = offline.mobile

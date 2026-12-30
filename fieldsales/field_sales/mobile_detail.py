@@ -32,8 +32,10 @@ FIELDS = {
 		"linked_customer", "linked_address"),
 	"visits": ("customer", "outlet", "customer_intake", "purpose", "outcome", "next_action", "captured_at_utc",
 		"location_status", "latitude", "longitude", "accuracy_m", "location_reason"),
-	"complaints": ("customer", "outlet", "customer_intake", "category", "reporter_name", "reporter_phone",
-		"dealer_reference", "batch_reference", "description", "captured_at_utc", "support_issue"),
+	"complaints": ("customer", "custom_fs_outlet", "custom_fs_category", "custom_fs_reporter_name",
+		"custom_fs_reporter_phone", "custom_fs_dealer_reference", "custom_fs_batch_reference",
+		"description", "custom_fs_reported_at", "priority", "response_by", "sla_resolution_by",
+		"agreement_status", "resolution_details"),
 	"leave": ("leave_approver", "total_leave_days"),
 	"advances": ("currency", "paid_amount", "claimed_amount"),
 	"attendance": ("attendance_date", "shift", "in_time", "out_time", "working_hours"),
@@ -69,6 +71,7 @@ class RecordDetails:
 		distance = outlet_distance_targets(kind, [doc.name], self.scope, self.policy)
 		return {
 			**distance.get(doc.name, {}),
+			**({"external_id": doc.custom_fs_external_id} if kind == "complaints" else {}),
 			**record_summary(record, doc), "kind": actual_kind,
 			"fields": _fields(actual_kind, record, doc), "lines": _lines(actual_kind, record, doc),
 			**record_flows(self, actual_kind, doc, customer),
@@ -149,7 +152,11 @@ class RecordDetails:
 		key = (kind, name, customer)
 		if key in self._documents:
 			return self._documents[key]
-		if kind in LINKED_MASTERS:
+		if kind == "complaints" and re.fullmatch(r"[0-9a-f-]{36}", name):
+			found = self.find_rows(kind, {"custom_fs_external_id": name}, limit=1)
+			if found:
+				name = found[0].name
+		elif kind in LINKED_MASTERS:
 			found = self.linked_master_rows(kind, customer, name)
 		else:
 			found = self.find_rows(kind, {"name": name}, limit=1)
@@ -285,6 +292,8 @@ def _fields(kind, record, doc):
 		specs = {key: label for key, label in specs.items()
 			if key in {"subject", "contact_name", "location", "activity_date", "report_type"}}
 	fields = _values(doc, specs)
+	if kind == "complaints" and doc.attachment:
+		fields.append({"label": _("Evidence"), "value": _("Photo attached")})
 	if kind == "outlets":
 		fields.extend(outlet_gps_fields(doc))
 	if record.doctype == REPORT and not shared_farm and doc.get(ATTACHMENT):
@@ -293,6 +302,9 @@ def _fields(kind, record, doc):
 
 
 def _lines(kind, record, doc):
+	if kind == "complaints":
+		keys = dict.fromkeys(("product_name", "batch_reference", "quantity", "uom_text", "item", "batch"))
+		return [_values(row, keys) for row in doc.custom_fs_products]
 	if not record.line_table:
 		return []
 	specs = dict.fromkeys(LINES.get(kind, ()))

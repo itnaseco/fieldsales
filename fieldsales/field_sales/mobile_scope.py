@@ -7,7 +7,7 @@ from fieldsales.field_sales.customers import check_customer
 from fieldsales.field_sales.mobile_schema import RECORDS, REPORT
 
 
-CAPTURES = {"Field Sales Customer Intake", "Field Sales Visit", "Field Sales Complaint"}
+CAPTURES = {"Field Sales Customer Intake", "Field Sales Visit"}
 CUSTOMERS = {"Customer", "Address", "Contact"}
 
 
@@ -44,6 +44,10 @@ def read_scope(record, scope, policy):
 	doctype = record.doctype
 	if not frappe.has_permission(doctype, "read"):
 		return None, _("Your account does not have permission to view these records.")
+	if doctype == "Issue":
+		from fieldsales.field_sales.customer_issues import mobile_filters
+
+		return mobile_filters(scope), None
 	if record.employee:
 		employee = own_employee(scope)
 		if not employee:

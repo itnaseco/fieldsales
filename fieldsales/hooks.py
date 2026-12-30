@@ -295,7 +295,7 @@ permission_query_conditions = {
 	"Field Sales Report": "fieldsales.field_sales.report_access.report_query",
 	"Field Sales Customer Intake": "fieldsales.field_sales.access.intake_query",
 	"Field Sales Visit": "fieldsales.field_sales.access.visit_query",
-	"Field Sales Complaint": "fieldsales.field_sales.access.complaint_query",
+	"Issue": "fieldsales.field_sales.customer_issues.issue_query",
 }
 
 has_permission = {
@@ -307,5 +307,9 @@ has_permission = {
 	"Field Sales Report": "fieldsales.field_sales.report_access.report_permission",
 	"Field Sales Customer Intake": "fieldsales.field_sales.access.record_permission",
 	"Field Sales Visit": "fieldsales.field_sales.access.record_permission",
-	"Field Sales Complaint": "fieldsales.field_sales.access.record_permission",
+	"Issue": "fieldsales.field_sales.customer_issues.issue_permission",
 }
+
+after_install = "fieldsales.field_sales.issue_setup.setup"
+after_migrate = "fieldsales.field_sales.issue_setup.setup"
+doc_events = {"Issue": {"validate": "fieldsales.field_sales.customer_issues.validate_issue"}}
