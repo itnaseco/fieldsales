@@ -17,42 +17,6 @@
    "is_default_module": 0
   },
   {
-   "type": "Link",
-   "label": "Customers",
-   "link_type": "DocType",
-   "link_to": "Customer",
-   "icon": "user-round",
-   "child": 0,
-   "is_default_module": 0
-  },
-  {
-   "type": "Link",
-   "label": "Sales Orders",
-   "link_type": "DocType",
-   "link_to": "Sales Order",
-   "icon": "shopping-cart",
-   "child": 0,
-   "is_default_module": 0
-  },
-  {
-   "type": "Link",
-   "label": "Point of Sale",
-   "link_type": "Page",
-   "link_to": "point-of-sale",
-   "icon": "monitor",
-   "child": 0,
-   "is_default_module": 0
-  },
-  {
-   "type": "Link",
-   "label": "Customer Visits",
-   "link_type": "DocType",
-   "link_to": "Field Sales Visit",
-   "icon": "map-pin",
-   "child": 0,
-   "is_default_module": 1
-  },
-  {
    "type": "Section Break",
    "label": "Customer Records",
    "icon": "contact",
@@ -60,6 +24,15 @@
    "indent": 1,
    "collapsible": 1,
    "keep_closed": 1
+  },
+  {
+   "type": "Link",
+   "label": "Customers",
+   "link_type": "DocType",
+   "link_to": "Customer",
+   "icon": "user-round",
+   "child": 1,
+   "is_default_module": 0
   },
   {
    "type": "Link",
@@ -105,6 +78,15 @@
    "indent": 1,
    "collapsible": 1,
    "keep_closed": 1
+  },
+  {
+   "type": "Link",
+   "label": "Sales Orders",
+   "link_type": "DocType",
+   "link_to": "Sales Order",
+   "icon": "shopping-cart",
+   "child": 1,
+   "is_default_module": 0
   },
   {
    "type": "Link",
@@ -164,6 +146,15 @@
   },
   {
    "type": "Link",
+   "label": "Point of Sale",
+   "link_type": "Page",
+   "link_to": "point-of-sale",
+   "icon": "monitor",
+   "child": 1,
+   "is_default_module": 0
+  },
+  {
+   "type": "Link",
    "label": "POS Opening Entries",
    "link_type": "DocType",
    "link_to": "POS Opening Entry",
@@ -215,6 +206,15 @@
    "indent": 1,
    "collapsible": 1,
    "keep_closed": 1
+  },
+  {
+   "type": "Link",
+   "label": "Customer Visits",
+   "link_type": "DocType",
+   "link_to": "Field Sales Visit",
+   "icon": "map-pin",
+   "child": 1,
+   "is_default_module": 1
   },
   {
    "type": "Link",
